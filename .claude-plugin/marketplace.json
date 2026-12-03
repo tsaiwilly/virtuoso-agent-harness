@@ -1,0 +1,13 @@
+{
+  "name": "virtuoso-agent-harness",
+  "owner": {
+    "name": "tsaiwilly"
+  },
+  "plugins": [
+    {
+      "name": "virtuoso-agent-harness",
+      "source": "./",
+      "description": "Analog/SerDes design skills and a design-flow tracker hook for Cadence Virtuoso and Spectre"
+    }
+  ]
+}

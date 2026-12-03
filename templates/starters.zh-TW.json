@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "intro": "先把 skills 裝進你的 agent，並在專案裡建立 AGENTS.md：流程規則在 AGENTS.md，裝了設計流程掛鉤時，進度會自動帶入；起手式只負責把「只有你知道的事」和「做到哪裡停」一次交代清楚。\n選一則情境，把 <...> 換成你的內容；［選填：…］可以原樣留著，AI 會自己提案並標成 ASSUMED 等你確認。",
+  "tips": [
+    "怎麼選：第一次用 → 1；隔天回來、換新對話或換模型 → 2；資料夾裡已有舊東西 → 3；做新電路 → 4；改既有電路 → 5；AI 問你規格，或回報裡出現 ASSUMED → 6；只想檢查 → 7；要驗收 → 8；想確認 AI 到底做了什麼 → 9；要收尾 → 10；指標不過 → 11；AI 一直繞圈 → 12；AI 說做不到 → 13；AI 給了選項、你要做決定解鎖 → 14。",
+    "怎麼填：<...> 一定要換成你的內容（標題寫「可直接複製」的 2、6、9、12 不用填）；不確定就直接寫「不確定」，AI 會先自己查，查不到才問你。［選填：…］可以原樣留著，AI 會提案並標成 ASSUMED 等你確認。",
+    "平常只要說短句，AGENTS.md 已經寫好每一句對應的動作：「繼續」「現在狀況」「夠了，往下走」「規格照你的建議」「選方案 2，繼續」「電流可以提高到 5 mA，繼續」「停」。起手式只用在需要一次交代清楚的時刻。",
+    "規格是你的：你給的限值標 user，AI 提案的標 ASSUMED。一定要達到的寫成有數字的硬限；只是「越小越好」的不要寫成硬限，AI 會用第一個通過的點往下做，到最後階段（S8）才回頭改善。不想逐項確認也可以直接說「先不確認，繼續做」，AI 不會再問，但回報會註明限值未經確認。",
+    "進度不靠 AI 的記憶：每顆設計記在自己子資料夾的 design_state.md（同工作區有多顆設計時，預設顯示最近修改的那顆；訊息裡點名資料夾後，該段對話就會鎖定它）。安裝 skills 時可以一併裝上設計流程掛鉤（要停用就移除它）。",
+    "AI 繞圈時：有裝設計流程掛鉤的話，同一關停太久，掛鉤會先要求 AI 照清單決定（STALLED），再久就只准它關閉、跳過或問你（STOP），並擋下新腳本。它還是停不下來 → 用 12；AI 說「做不到」→ 用 13；你選好方案要解鎖繼續做 → 用 14（每關最多 decide 2 次，紀錄留在進度檔 5f，用 9 可稽核）。",
+    "看懂 AI 的回報：PASS／FAIL 只來自 spec_check；NOT RUN 是沒跑；INVALID 是量測不可信；只跑 nominal 不算驗收（至少 17 個 corners）；對 ASSUMED 限值的 PASS 還不算通過。",
+    "預設全程背景執行、不搶你的 Virtuoso 視窗：電路圖與波形都以 PNG 檢查；要 AI 現場帶看畫面才用 20（它不會問、也不會記密碼）。",
+    "更新 skills 或 AGENTS.md 後，請讓你的 agent 重新載入 skills，或重新啟動它。專案裡已有 AGENTS.md 時，新版會另存成 AGENTS.new.md，請自行合併，保留你填好的 Project Context。"
+  ],
+  "starters": [
+    {
+      "id": "s01",
+      "group": "start",
+      "title": "【開始】1. 第一次連線：唯讀盤點環境（建議第一句）",
+      "prompt": "請載入 @virtuoso-control，全程唯讀、不開任何視窗，盤點目前的環境（{connection}）。這一則不需要建立進度檔：\n1. 回報 Virtuoso 版本、工作目錄、Spectre 是否可用，並列出 <目標 Library> 內的 cell。\n2. 唯一可寫入的 library 是 <可寫 Library>，其餘一律唯讀；請把它和 PDK library 的名稱寫進 AGENTS.md 的 Project Context。\n3. ［選填：各電壓源的 normal／low／high，例如 VDD 1.00／0.90／1.10 V；有填就一併寫進 Project Context］\n4. 用五行以內告訴我：環境是否就緒、你還需要我提供什麼。"
+    },
+    {
+      "id": "s02",
+      "group": "start",
+      "title": "【開始】2. 繼續上次的工作（隔天回來、換新對話、換模型；可直接複製）",
+      "prompt": "繼續上次的工作，不要從頭來，也不要重問已經記錄的事（{connection}）。\n照指示裡 design-flow 區塊的 NEXT 做那一步；沒有這個區塊就執行 design_flow.py next（進度檔位置見 AGENTS.md 的 Project Context）。做完用 design_flow.py gate 記下證據。\n設計上的取捨（尺寸、偏壓、選哪個通過點）請自己決定並寫下理由；只有動到既有 cell 或真的卡住要我選方案時才問我。\n［選填：若有多顆設計，這次做哪個資料夾；或這次做到哪個階段就停］\n最後用五行以內回報：目前階段、這次量到的數字、哪些還是 NOT RUN 或 ASSUMED、下一步、需要我決定的事（沒有就寫「無」）。"
+    },
+    {
+      "id": "s03",
+      "group": "start",
+      "title": "【開始】3. 接手做到一半的設計或有舊檔的資料夾（補建進度檔，舊檔不沿用）",
+      "prompt": "這個資料夾有先前留下的腳本與結果，設計做到一半，請接手而不是重做（{connection}）。目標是 <Library>／<cell>。\n1. 在 <工作資料夾，例如 work/cell名> 執行 design_flow.py init --cell <cell> 建立 design_state.md。\n2. 重新唯讀檢查「現在實際存在」的 cell、測試平台、Maestro view 與結果檔，依序只關閉拿得出證據的 gate；第一個拿不出證據的 gate 就是下一步。\n3. 比 design_state.md 舊的腳本與數字一律當舊資料：只查事實（cell 名稱、模型路徑），不沿用寫法與結論，也不要刪除。仍在使用的檔案請列進 design_state.md 的 Active files。\n4. 規格：我給過的限值標 user，其餘標 ASSUMED 並列給我確認；不要自己訂了限值就回報 PASS。\n5. 用五行以內回報現況、下一步，以及需要我決定的事。"
+    },
+    {
+      "id": "s04",
+      "group": "design",
+      "title": "【設計】4. 做一顆新電路：我只有大概需求（AI 先查、再問一輪、其餘自己決定）",
+      "prompt": "請幫我做一顆 <電路類型與用途>（{connection}）。可寫入的 Library：<可寫 Library>；cell 名稱：<cell>。\n一定要達到的規格（硬限，含數字與單位）：<知道幾項寫幾項，例如頻寬、增益、功耗上限>。\n越小或越大越好、但沒有硬限的：［選填：例如功耗越低越好］。衝突時可以先讓的：［選填］。\n［選填：電源電壓、負載、偏好的元件類型］\n照 AGENTS.md 的流程做，進度檔與腳本放在獨立子資料夾 work/<cell>（不要直接放在專案根目錄）：\n1. 先唯讀盤點 library 與 PDK，再一次問完只有我能回答的事（最多 3 題，附選項與你的建議）；我沒給的限值由你提案並標 ASSUMED（沒有完全對應的電路卡片時，取最接近的方法並依這顆電路本身估算）。\n2. 拓撲、元件、尺寸、偏壓由你決定並寫下理由，不必問我。每一關用第一個符合所有硬限的結果關閉；「越小越好」的指標留到最後的 S8 再改善，不要為它停在同一關。\n3. 做到 ［選填：手算完成／基準模擬完成／全部 corners 驗收完成；不填就做到需要我決定為止］ 停下來，用五行以內回報。"
+    },
+    {
+      "id": "s05",
+      "group": "design",
+      "title": "【設計】5. 修改既有電路的規格或重新優化",
+      "prompt": "請修改既有的 <Library>／<cell>（測試平台 tb_<cell>；{connection}）。\n要達成的改變：<例如把某個頻率改到多少、把功耗降到多少>。不能變差的規格：［選填］。可以放寬的規格：［選填：哪一項放寬到多少］。\n修改方式：<原地修改，或另存成指定名稱>（不要自動長出 _v2、_v3）。\n1. 先唯讀確認目前的電路與現有量測，更新 spec.json（我給的限值標 user），用 design_flow.py reopen 從受影響的第一關往下做。\n2. 探索可以用 netlist 快掃，但回報的數字必須來自「寫回 cell 後重新匯出」的 netlist。\n3. 第一個符合所有硬限的結果就關閉該關。連三次調整無效就照 AGENTS.md 的停止規則處理，不要繼續掃同一組參數。"
+    },
+    {
+      "id": "s06",
+      "group": "design",
+      "title": "【設計】6. 確認規格：把 AI 標成 ASSUMED 的限值一次定下來（可直接複製）",
+      "prompt": "請把目前這顆設計的規格列給我確認，不要跑模擬、不要改電路（{connection}）：\n1. 用一張表列出 spec.json 的每個限值：指標、限值與單位、條件、來源（user 或 ASSUMED）、目前量到的最差值（沒量過寫 NOT RUN）。\n2. ASSUMED 的每一項給 2–3 個選項，你的建議放第一個並說明代價；限值取決於用途的，先問我用途。一次問完。\n3. 我回答後：確認的列改成 user、更新 spec.json，用 design_flow.py gate S1.4 記錄；限值有變動就 reopen 受影響的第一關。\n［選填：若有多顆設計，指定資料夾；或直接填：全部照你的建議／我要改某幾項限值／先不確認、繼續做（請 skip S1.4，之後不再問，回報註明「限值未經確認」）］"
+    },
+    {
+      "id": "s07",
+      "group": "verify",
+      "title": "【驗證】7. 既有電路唯讀健檢（不改任何東西）",
+      "prompt": "請對 <Library>／<cell 或 tb_cell> 做唯讀健檢，不要改動任何東西（{connection}）。請載入 @virtuoso-design-sim 與 @virtuoso-control：\n1. 盤點階層、PDK 元件類型與 bulk 接法、symbol 與 schematic 的 pin 是否一致；有 Maestro view 就用 maestro_corners.py --show 讀出 test、變數與 corners。\n2. 用 export_view_image.py 匯出 schematic、symbol、測試平台的 PNG 並自己看過（重疊、壓字、標示不清）；有既有波形就用 wave_plot.py 出圖。\n3. 依嚴重度條列發現的問題與建議修改，由我決定要不要改。"
+    },
+    {
+      "id": "s08",
+      "group": "verify",
+      "title": "【驗證】8. 完整驗收：至少 17 Corners、Maestro、Mismatch",
+      "prompt": "請對 <Library>／<cell>（測試平台 tb_<cell>）做完整驗收（{connection}）。請載入 @analog-design-methodology 與 @virtuoso-design-sim：\n1. Corners：先用 maestro_corners.py --show 看 Maestro 是否已有設定，有就照用；沒有就問我每個電壓源的 normal／low／high，用 netlist_tool.py pvt17 產生至少 17 個 corners，再用 maestro_corners.py 寫入 Maestro。\n2. 每個 corner 的 log 都讀過才算數；結果用 results_to_csv.py 匯出成本機 CSV 交給 spec_check.py check，貼出最差條件的餘量表，並在關閉 S7.2 時把該 CSV 寫進 --evidence。\n3. Mismatch／Monte Carlo：［選填：需要或不需要；不填由你依規格判斷並說明理由］，只用 classic spectre。\n4. 回報結論與最差的 corner，並列出仍是 NOT RUN 的項目（例如 PEX、EM／IR）；對 ASSUMED 限值的 PASS 請另外標明。\n5. 有 corner 不過：先回報是哪個指標、哪個 corner、差多少，不要直接動手改電路。"
+    },
+    {
+      "id": "s09",
+      "group": "verify",
+      "title": "【驗證】9. 現況稽核：實際做到哪、有沒有照規範、有沒有 Maestro（可直接複製）",
+      "prompt": "請先停下手邊的工作，重新檢查實際狀態後再回答，不要憑記憶（{connection}）：\n1. 你改的是哪一個 library／cell／測試平台？cell 裡現在的尺寸，和你回報的結果是不是同一版（結果是否來自該 cell 匯出的 netlist）？\n2. DUT 有沒有照規範：只用 PDK 元件；電源、地、偏壓是 pin；訊號源與負載只在測試平台；動態節點有 lvsIgnore 寄生電容；symbol 與電路圖的 PNG 看過？\n3. 有沒有 Maestro view？裡面的 test、輸出、規格、corners 是否齊全（maestro_corners.py --show）？\n4. spec.json 的每個限值是誰訂的（user 或 ASSUMED）？有沒有對自己訂的限值回報 PASS？進度檔裡的規則例外（5e）與使用者決定（5f）是不是每一筆都經過我同意？\n5. 執行 design_flow.py status，把查到的落差對應到 gate（需要就 reopen），列出補救的順序。先回報，等我說好再動手補。［選填：若有多顆設計，指定資料夾］"
+    },
+    {
+      "id": "s10",
+      "group": "verify",
+      "title": "【驗證】10. 交付報告：最終尺寸、最差條件與餘量、沒驗證的項目",
+      "prompt": "請整理 <Library>／<cell> 的交付報告，不要再調整電路、不要補跑模擬（{connection}）：\n1. 執行 design_flow.py status，列出每一關的證據；仍開著或 NOT RUN 的關卡照實列出。\n2. 內容：DUT 與測試平台名稱、最終關鍵尺寸與偏壓、各指標的最差條件與餘量（來自 spec_check.py check）、基準版到定案版的變化、結果檔位置（history、CSV）。\n3. 分開列出四類：我做過的取捨決定（5f）、對 ASSUMED 限值的 PASS、規則例外（5e）、沒有驗證的項目（例如 PEX、EM／IR、mismatch）。\n4. 最後列出需要我決定的事。部分通過就寫部分通過，不要寫成 signoff。［選填：報告另外存成哪個檔案］"
+    },
+    {
+      "id": "s11",
+      "group": "stuck",
+      "title": "【卡住】11. 某個指標不過：先證明量測可信，再一次改一項",
+      "prompt": "<Library>／<cell> 的 <指標> 不過，現象是 <例如相位裕度不足、偏壓進線性區、振鈴、眼圖閉合>（{connection}）。請載入 @analog-design-methodology 與 @virtuoso-design-sim：\n1. 先證明量測可信：激勵有到 DUT 腳位、回流與負載正確、各點 log 無誤、op_table.py 的工作點合理；用 wave_plot.py 出圖並自己看過。\n2. 依電路卡片的 debug table 找出控制該指標的元件（沒有對應的卡片就從這顆電路的 netlist 與工作點判斷），寫明「物理原因 → 改哪個量 → 預期方向 → 代價」，一次只改一項，每次嘗試用 design_flow.py log 記錄。\n3. 一通過所有硬限就停手並關閉該關。連三次無效就停止微調，改列固定假設與選項後回報。"
+    },
+    {
+      "id": "s12",
+      "group": "stuck",
+      "title": "【卡住】12. AI 一直繞圈或腳本越寫越多：用現有結果往下走，或給我選項（可直接複製）",
+      "prompt": "請先停下來。這一回合不要寫新腳本，不要開新的掃描或模擬（{connection}）：\n1. 執行 design_flow.py next，告訴我現在卡在哪一關、停了多久、這一關的關閉條件是什麼。\n2. 手上已有的結果裡，有沒有符合這一關所有硬限的？有就用其中最好的一筆執行 design_flow.py gate 直接關閉該關。沒有硬限的指標（例如越省電越好）不是不關的理由，改善留到 S8。\n3. 沒有任何結果通過：不要再試，給我 2–3 個選項，各附已經量到的代價（放寬哪個規格到多少／多花多少電流或面積／換成哪個拓撲）。\n4. 用五行以內回報你做了上面哪一件。［選填：若有多顆設計，指定資料夾］"
+    },
+    {
+      "id": "s13",
+      "group": "stuck",
+      "title": "【卡住】13. AI 說做不到：列假設、算極限、給我選項",
+      "prompt": "目前卡在 <指標，或你回報的「做不到」結論>。請不要再掃同一組參數，照 AGENTS.md 的停止規則處理（{connection}）：\n1. 在 design_state.md 列出你一直固定不動的假設：元件類型與 L、finger 尺寸、偏壓方式（電流定義或電壓定義）、負載的定義、電源與 headroom、拓撲、該指標的量測定義、寄生估計。\n2. 用計算器估這個指標在此製程的上限（例如 analog_calc.py ftlimit、dcpath），判斷是「製程的極限」還是「某個假設的極限」；先動代價最小的假設，只跑一次模擬確認。\n3. 重讀電路卡片的 debug table 與「何時該換拓撲」。\n4. 還是不行，才給我 2–3 個選項，各附實測代價：放寬哪個規格到多少、多花多少電流或面積、換成哪個拓撲。［選填：我可以接受的讓步，例如電流最高可到多少］"
+    },
+    {
+      "id": "s14",
+      "group": "stuck",
+      "title": "【卡住】14. 回覆 AI 提出的選項：記錄決定、解除 STOP，繼續往下做",
+      "prompt": "針對目前卡住的關卡，我的決定是：<選哪個方案、哪個規格改到多少、多給多少電流／面積，或直接接受目前結果往下走>（{connection}）。\n1. 依我的決定對應處理：在這一關換方向再試 → 執行 design_flow.py decide --user 記進 5f 解鎖（每關最多 2 次）；改了規格限值或要改拓撲 → 更新 spec.json（標 user）並 reopen 受影響的第一關；接受目前未達標的實測值直接往下走 → 更新限值後 gate，或在 skip 理由寫明失敗數值並報「FAIL（使用者接受）」，不要寫成沒跑過的 NOT RUN。\n2. 照這個決定往下做；一通過所有硬限就關閉該關，用五行以內回報結果。［選填：若有多顆設計，指定資料夾］"
+    },
+    {
+      "id": "s15",
+      "group": "tools",
+      "title": "【工具】15. 第一次用這個 PDK：建立 gm/ID 查表",
+      "prompt": "請替這個 PDK 建立 gm/ID 查表，全程背景執行，不寫入 PDK library（{connection}）。請載入 @analog-design-methodology 與 @virtuoso-design-sim：\n1. 元件：<NMOS 與 PMOS 的實際元件名；不確定就寫「不確定」，由你先唯讀列出讓我選>；供電 <VDD>；溫度 27 °C。\n2. 模型檔與 section 從 <可寫 Library> 內任一測試平台匯出的 netlist 取得，取不到再問我。\n3. L 取最小 L 的 1、2、3、4、6、10 倍（製程限制 L 格點就加 --allow-partial）；用 gmid_lut.py 產生 netlist、以 classic spectre 跑完並建表，把表的位置與條件記進 design_state.md。"
+    },
+    {
+      "id": "s16",
+      "group": "tools",
+      "title": "【工具】16. Verilog-A 行為模型 ＋ Symbol ＋ 獨立 Testbench",
+      "prompt": "請在 <可寫 Library> 建立 Verilog-A 行為模型 <cell>、它的 symbol，以及獨立測試平台 tb_<cell>（{connection}）。請載入 @virtuoso-design-sim。\n功能與參數：<例如幾階幾零點的濾波器、相位域模型、控制邏輯>。\n完成條件：語法與 Check & Save 零錯誤；用 export_view_image.py 匯出 symbol 與測試平台的 PNG 並自己看過；跑一次模擬，用 wave_plot.py 出圖，證明行為符合上面的描述。"
+    },
+    {
+      "id": "s17",
+      "group": "tools",
+      "title": "【工具】17. 高速連結與時脈量測：通道、眼圖、相位雜訊、抖動、迴路穩定度",
+      "prompt": "請對 <目標：cell、區塊名稱或 .s4p 路徑> 做 <通道分析／眼圖／相位雜訊與抖動／迴路穩定度> 量測（{connection}）。請載入 @analog-design-methodology（先讀 link architecture 與對應的卡片）與 @virtuoso-design-sim：\n1. 沒給的條件（資料率、負載、參考時脈、遮罩）先提案並標 ASSUMED 讓我確認。\n2. 預算與估算用 serdes_calc.py、analog_calc.py；波形、眼圖、頻譜用 wave_plot.py 直接由結果檔出圖並自己看過。\n3. 回報時把通道、單一區塊、整體連結分開講；眼圖張開不等於 BER 達標，迴路增益不等於閉迴路增益；沒量的項目標 NOT RUN。"
+    },
+    {
+      "id": "s18",
+      "group": "tools",
+      "title": "【工具】18. 唯讀拆解參考電路或 Netlist 的架構",
+      "prompt": "請載入 @serdes-circuit-anatomy，唯讀拆解 <參考 Library／cell 或 netlist 路徑> 的電晶體級架構，不修改任何檔案（{connection}）：\n1. 用 netlist_anatomy.py 的 tree、show、roles、constraints、count 找出輸入對、電流鏡、cascode、開關與 bulk 接法（由 cell 組成的方塊加 --flatten）。\n2. 工具列為沒有標示或沒有配對的元件，請自己依連線判斷並說明；追訊號與電流的路徑，不要只看網名猜極性。需要看圖就用 export_view_image.py 匯出 PNG。\n3. 整理每顆關鍵元件的角色、關鍵節點、控制碼的作用，並分清楚「實際看到的連線」與「待模擬驗證的推論」。"
+    },
+    {
+      "id": "s19",
+      "group": "tools",
+      "title": "【工具】19. 查 SKILL 函式、PDK 元件 Pin／CDF，或匯出圖檔與 Netlist",
+      "prompt": "請載入 @virtuoso-control，唯讀查詢，不修改任何 cell（{connection}）。只留下需要的那一行：\n• SKILL 函式：用 skill-find／skill-info 查 <函式或功能關鍵字> 的正確語法與回傳值。\n• PDK 元件：用 inspect_cell_info.py --sizing 查 <PDK Library>／<元件名> 的實際 pin 與可編輯的 CDF 參數。\n• 匯出：把 <Library>／<cell> 用 export_view_image.py 匯出 PNG，或匯出 Spectre netlist 到工作資料夾。"
+    },
+    {
+      "id": "s20",
+      "group": "tools",
+      "title": "【工具】20. 開 noVNC 讓 AI 帶看或協助處理 Virtuoso 畫面",
+      "prompt": "請載入 @virtuoso-control 與 @virtuoso-design-sim，開 noVNC 讓我看 Virtuoso 的畫面：\n1. VNC 位址看 AGENTS.md 的 Project Context；沒有就問我「主機:通道」並記下來。不要問、也不要記密碼，我自己在畫面上輸入。\n2. 用 setup_vnc.py --ensure 啟動，在內建瀏覽器開啟連線畫面。\n3. 登入後一律以唯讀方式幫我 <展示、尋找或排查：例如 Maestro Results 分頁、某個功能、不明的彈窗>；遇到來源不明的對話框先告訴我，不要自己關。"
+    }
+  ]
+}

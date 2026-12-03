@@ -1,0 +1,21 @@
+{
+  "name": "virtuoso-agent-harness",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Analog/SerDes design skills and a design-flow tracker hook for Cadence Virtuoso and Spectre",
+  "author": {
+    "name": "tsaiwilly"
+  },
+  "homepage": "https://tsaiwilly.github.io/virtuoso-agent-harness/",
+  "repository": "https://github.com/tsaiwilly/virtuoso-agent-harness",
+  "keywords": ["virtuoso", "spectre", "analog", "mixed-signal", "serdes", "eda", "skill", "mcp"],
+  "mcpServers": {
+    "analog": {
+      "command": "bash",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/hooks/run_python.sh",
+        "${CLAUDE_PLUGIN_ROOT}/skills/analog-design-methodology/scripts/skill_mcp_server.py"
+      ]
+    }
+  }
+}

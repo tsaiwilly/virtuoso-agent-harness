@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "intro": "First install the skills into your agent and create AGENTS.md in your project: the flow rules live in AGENTS.md, and with the design-flow hook installed the current progress is brought in automatically. A starter only hands over, in one go, what only you know and where to stop.\nPick a situation and replace every <...> with your own content; [Optional: ...] sections can stay as they are, and the agent will propose a value itself and mark it ASSUMED for you to confirm.",
+  "tips": [
+    "How to choose: first time → 1; back the next day, in a new chat or with another model → 2; the folder already holds earlier work → 3; a new circuit → 4; changing an existing circuit → 5; the agent asks you about specs, or ASSUMED shows up in a report → 6; just checking → 7; verification → 8; want to know what the agent actually did → 9; wrapping up → 10; a metric fails → 11; the agent keeps going in circles → 12; the agent says it cannot be done → 13; the agent offered options and you want to decide and unlock → 14.",
+    "How to fill in: always replace <...> with your own content (the titles marked \"copy as is\", 2, 6, 9 and 12, need nothing filled in); if you are not sure, just write \"not sure\" and the agent looks it up first and asks you only if it cannot find out. [Optional: ...] can stay as it is; the agent proposes a value and marks it ASSUMED for you to confirm.",
+    "Day to day, short phrases are enough; AGENTS.md already says what each one means: \"continue\", \"how is it going\", \"good enough, move on\", \"use your proposals for the specs\", \"option 2, continue\", \"the current may go up to 5 mA, keep going\", \"stop\". Starters are only for the moments when everything has to be explained at once.",
+    "The specs are yours: limits you give are marked user, limits the agent proposes are marked ASSUMED. Write whatever must be met as a hard limit with a number; do not make \"smaller is better\" a hard limit: the agent moves on with the first passing point and comes back to improve it only at the last stage (S8). If you do not want to confirm item by item, just say \"skip confirming for now, carry on\": the agent will not ask again, but its reports will note that the limits are unconfirmed.",
+    "Progress does not rely on the agent's memory: each design is recorded in design_state.md in its own subfolder (with several designs in one workspace, the most recently changed one is shown by default; once you name a folder in a message, that conversation stays locked to it). When you install the skills you can add the design-flow hook too (to turn it off, remove it).",
+    "When the agent goes in circles: with the design-flow hook installed, if the agent stays at one gate too long, the hook first makes it decide from a checklist (STALLED); after longer it may only close, skip or ask you (STOP), and new scripts are blocked. Still not stopping → use 12; the agent says \"cannot be done\" → use 13; you have picked an option and want the gate unlocked to carry on → use 14 (at most 2 decides per gate, recorded in 5f of the progress file and auditable with 9).",
+    "Reading the agent's reports: PASS/FAIL comes only from spec_check; NOT RUN means it was not run; INVALID means the measurement cannot be trusted; a nominal-only run is not verification (at least 17 corners); a PASS against an ASSUMED limit does not count as passing yet.",
+    "By default everything runs in the background and leaves your Virtuoso windows alone: schematics and waveforms are checked as PNGs; use 20 only when you want the agent to show you the live screen (it never asks for or records the password).",
+    "After updating the skills or AGENTS.md, reload your agent's skills, or restart the agent. If the project already has an AGENTS.md, the new version is saved as AGENTS.new.md; merge it yourself and keep the Project Context you filled in."
+  ],
+  "starters": [
+    {
+      "id": "s01",
+      "group": "start",
+      "title": "[Start] 1. First connection: read-only inventory (recommended first message)",
+      "prompt": "Load @virtuoso-control and, staying read-only throughout and opening no windows, take an inventory of the current environment. Use {connection}. This one needs no progress file:\n1. Report the Virtuoso version, the working directory and whether Spectre is available, and list the cells in <target library>.\n2. The only writable library is <writable library>; everything else is read-only. Record its name and the name of the PDK library in the Project Context of AGENTS.md.\n3. [Optional: normal/low/high of each supply, e.g. VDD 1.00/0.90/1.10 V; if given, write them into the Project Context too]\n4. Tell me in five lines or fewer whether the environment is ready and what else you need from me."
+    },
+    {
+      "id": "s02",
+      "group": "start",
+      "title": "[Start] 2. Pick up where you left off (next day, new chat or new model; copy as is)",
+      "prompt": "Continue the previous work: do not start over, and do not ask again about anything already recorded. Use {connection}.\nDo the step that NEXT names in the design-flow block of your instructions; if there is no such block, run design_flow.py next (the progress file's location is in the Project Context of AGENTS.md). When it is done, record the evidence with design_flow.py gate.\nMake the design trade-offs yourself (sizes, bias, which passing point to use) and write down why; ask me only when you would touch an existing cell, or when you are truly stuck and need me to choose an option.\n[Optional: if there are several designs, which folder to work on this time; or the stage at which to stop this time]\nFinish with a report of five lines or fewer: current stage, the numbers measured this time, what is still NOT RUN or ASSUMED, the next step, and what I need to decide (write \"none\" if nothing)."
+    },
+    {
+      "id": "s03",
+      "group": "start",
+      "title": "[Start] 3. Take over a half-finished design or a folder with old files (rebuild the progress file; old files are not reused)",
+      "prompt": "This folder holds scripts and results left from earlier work, and the design is half done: take it over instead of redoing it. Use {connection}. The target is <library>/<cell>.\n1. In <working folder, e.g. work/cellname>, run design_flow.py init --cell <cell> to create design_state.md.\n2. Re-check, read-only, the cells, testbenches, Maestro views and result files that actually exist now, and close in order only the gates you can show evidence for; the first gate without evidence is the next step.\n3. Treat every script and number older than design_state.md as stale: use them only to look up facts (cell names, model paths), do not reuse their approach or conclusions, and do not delete them. List the files still in use under Active files in design_state.md.\n4. Specs: mark the limits I have given as user, mark the rest ASSUMED and list them for me to confirm; do not report PASS against limits you set yourself.\n5. Report in five lines or fewer: where things stand, the next step, and what I need to decide."
+    },
+    {
+      "id": "s04",
+      "group": "design",
+      "title": "[Design] 4. Design a new circuit from rough requirements (the agent looks first, asks one round of questions, decides the rest)",
+      "prompt": "Please design a <circuit type and purpose> for me. Use {connection}. Writable library: <writable library>; cell name: <cell>.\nSpecs that must be met (hard limits, with numbers and units): <as many as you know, e.g. bandwidth, gain, maximum power>.\nMetrics where smaller or larger is better but with no hard limit: [Optional: e.g. the lower the power the better]. What may give way first in a conflict: [Optional].\n[Optional: supply voltage, load, preferred device types]\nFollow the flow in AGENTS.md, and keep the progress file and scripts in their own subfolder work/<cell> (not directly in the project root):\n1. First take a read-only inventory of the library and the PDK, then ask in one go everything only I can answer (at most 3 questions, with options and your recommendation); propose any limit I did not give and mark it ASSUMED (if no circuit card matches exactly, take the closest method and estimate from this circuit itself).\n2. You decide the topology, devices, sizes and bias and write down why, without asking me. Close each gate with the first result that meets every hard limit; leave \"smaller is better\" metrics for the final S8 step instead of staying at a gate for them.\n3. Stop when you reach [Optional: hand calculation done / baseline simulation done / all corners verified; if left blank, go until you need a decision from me], then report in five lines or fewer."
+    },
+    {
+      "id": "s05",
+      "group": "design",
+      "title": "[Design] 5. Change the specs of an existing circuit or re-optimize it",
+      "prompt": "Please modify the existing <library>/<cell> (testbench tb_<cell>). Use {connection}.\nThe change to achieve: <e.g. move a certain frequency to X, bring the power down to Y>. Specs that must not get worse: [Optional]. Specs that may be relaxed: [Optional: which one, relaxed to what].\nHow to modify: <in place, or saved under a name I give> (do not create _v2, _v3 on your own).\n1. First confirm, read-only, the current circuit and the existing measurements, update spec.json (mark the limits I give as user), and use design_flow.py reopen to work down from the first affected gate.\n2. You may explore with quick netlist sweeps, but the numbers you report must come from a netlist re-exported after the values are written back into the cell.\n3. Close a gate with the first result that meets every hard limit. If three adjustments in a row do not help, follow the stop rules in AGENTS.md instead of sweeping the same parameters further."
+    },
+    {
+      "id": "s06",
+      "group": "design",
+      "title": "[Design] 6. Confirm the specs: settle every limit the agent marked ASSUMED (copy as is)",
+      "prompt": "Using {connection}, list the specs of the current design for me to confirm; do not run simulations and do not change the circuit:\n1. In one table, list every limit in spec.json: metric, limit and unit, conditions, source (user or ASSUMED), and the worst value measured so far (NOT RUN if never measured).\n2. For each ASSUMED item give 2–3 options, with your recommendation first and its cost; where a limit depends on the application, ask me about the application first. Ask everything in one go.\n3. After I answer: change the confirmed rows to user, update spec.json and record it with design_flow.py gate S1.4; if a limit changed, reopen the first affected gate.\n[Optional: if there are several designs, name the folder; or simply write: use all your recommendations / I want to change some limits / skip confirming for now and carry on (then skip S1.4, do not ask again, and note \"limits not confirmed\" in your reports)]"
+    },
+    {
+      "id": "s07",
+      "group": "verify",
+      "title": "[Verify] 7. Read-only health check of an existing circuit (changes nothing)",
+      "prompt": "Run a read-only health check on <library>/<cell or tb_cell> and change nothing. Use {connection}. Load @virtuoso-design-sim and @virtuoso-control:\n1. Go through the hierarchy, the PDK device types and bulk connections, and whether the symbol and schematic pins match; if there is a Maestro view, read out its tests, variables and corners with maestro_corners.py --show.\n2. Export PNGs of the schematic, symbol and testbench with export_view_image.py and look at them yourself (overlaps, text drawn over other text, unclear labels); if there are existing waveforms, plot them with wave_plot.py.\n3. List the problems found and the suggested changes by severity; I decide whether to change anything."
+    },
+    {
+      "id": "s08",
+      "group": "verify",
+      "title": "[Verify] 8. Full verification: at least 17 corners, Maestro, mismatch",
+      "prompt": "Run full verification on <library>/<cell> (testbench tb_<cell>). Use {connection}. Load @analog-design-methodology and @virtuoso-design-sim:\n1. Corners: first check with maestro_corners.py --show whether Maestro already has a setup, and use it if so; if not, ask me for normal/low/high of each supply, generate at least 17 corners with netlist_tool.py pvt17, then write them into Maestro with maestro_corners.py.\n2. A corner counts only after its log has been read; export the results to a local CSV with results_to_csv.py, feed it to spec_check.py check, post the worst-case margin table, and put that CSV in --evidence when you close S7.2.\n3. Mismatch/Monte Carlo: [Optional: needed or not; if left blank, decide from the specs and explain why], classic spectre only.\n4. Report the conclusion and the worst corner, and list what is still NOT RUN (e.g. PEX, EM/IR); mark any PASS against an ASSUMED limit separately.\n5. If a corner fails: first report which metric, which corner and by how much; do not go straight to changing the circuit."
+    },
+    {
+      "id": "s09",
+      "group": "verify",
+      "title": "[Verify] 9. Status audit: how far it really got, whether the rules were followed, whether Maestro is set up (copy as is)",
+      "prompt": "Stop what you are doing and re-check the actual state through {connection} before answering, not from memory:\n1. Which library/cell/testbench did you change? Are the sizes now in the cell the same version as the results you reported (do the results come from a netlist exported from that cell)?\n2. Does the DUT follow the rules: PDK devices only; supplies, ground and biases as pins; sources and loads only in the testbench; lvsIgnore parasitic capacitors on dynamic nodes; PNGs of the symbol and schematic looked at?\n3. Is there a Maestro view? Are its tests, outputs, specs and corners complete (maestro_corners.py --show)?\n4. Who set each limit in spec.json (user or ASSUMED)? Did you report PASS against limits you set yourself? Did I approve every rule exception (5e) and user decision (5f) in the progress file?\n5. Run design_flow.py status, map each gap you found to a gate (reopen where needed), and list the order of the fixes. Report first, and wait for my OK before fixing anything. [Optional: if there are several designs, name the folder]"
+    },
+    {
+      "id": "s10",
+      "group": "verify",
+      "title": "[Verify] 10. Handoff report: final sizes, worst cases and margins, what was not verified",
+      "prompt": "Put together the handoff report for <library>/<cell> through {connection}; do not tune the circuit any further and do not run any more simulations:\n1. Run design_flow.py status and list the evidence for each gate; list gates that are still open or NOT RUN as they are.\n2. Contents: DUT and testbench names, final key sizes and biases, worst case and margin of each metric (from spec_check.py check), what changed from the baseline to the final version, and where the result files are (history, CSV).\n3. List four groups separately: trade-off decisions I made (5f), PASS results against ASSUMED limits, rule exceptions (5e), and what was not verified (e.g. PEX, EM/IR, mismatch).\n4. End with what I need to decide. If it only partly passes, say so; do not call it signoff. [Optional: another file to save the report to]"
+    },
+    {
+      "id": "s11",
+      "group": "stuck",
+      "title": "[Stuck] 11. A metric fails: first prove the measurement is trustworthy, then change one thing at a time",
+      "prompt": "The <metric> of <library>/<cell> fails; the symptom is <e.g. too little phase margin, a device biased into the linear region, ringing, a closed eye>. Use {connection}. Load @analog-design-methodology and @virtuoso-design-sim:\n1. First prove the measurement is trustworthy: the stimulus reaches the DUT pins, the return path and load are correct, the logs at every point are clean, and the operating points from op_table.py make sense; plot with wave_plot.py and look at the plots yourself.\n2. Use the debug table of the circuit card to find the devices that control this metric (if no card matches, judge from this circuit's netlist and operating points), write down \"physical cause → which quantity to change → expected direction → cost\", change only one thing at a time, and log each attempt with design_flow.py log.\n3. As soon as every hard limit passes, stop and close the gate. After three attempts in a row without effect, stop fine-tuning, list the fixed assumptions and the options instead, and report."
+    },
+    {
+      "id": "s12",
+      "group": "stuck",
+      "title": "[Stuck] 12. The agent goes in circles or keeps writing more scripts: move on with existing results, or give me options (copy as is)",
+      "prompt": "Stop here first. Use {connection}. This turn, write no new scripts and start no new sweeps or simulations:\n1. Run design_flow.py next and tell me which gate you are stuck at, for how long, and what closes this gate.\n2. Do any of the results you already have meet every hard limit of this gate? If so, take the best of them and close the gate directly with design_flow.py gate. A metric with no hard limit (e.g. the lower the power the better) is no reason to keep the gate open; leave the improvement for S8.\n3. If no result passes: do not try again; give me 2–3 options, each with the cost already measured (which spec to relax and to what / how much more current or area / which topology to switch to).\n4. Report in five lines or fewer which of the above you did. [Optional: if there are several designs, name the folder]"
+    },
+    {
+      "id": "s13",
+      "group": "stuck",
+      "title": "[Stuck] 13. The agent says it cannot be done: list the assumptions, compute the limit, give me options",
+      "prompt": "We are stuck at <metric, or your \"cannot be done\" conclusion>. Use {connection}. Do not sweep the same parameters again; follow the stop rules in AGENTS.md:\n1. In design_state.md, list the assumptions you have kept fixed all along: device type and L, finger size, biasing style (current-defined or voltage-defined), how the load is defined, supply and headroom, topology, how this metric is measured, and the parasitic estimate.\n2. Estimate the upper bound of this metric in this process with the calculators (e.g. analog_calc.py ftlimit, dcpath), and decide whether it is \"the limit of the process\" or \"the limit of one assumption\"; change the cheapest assumption first and confirm with a single simulation.\n3. Re-read the debug table of the circuit card and its \"When to use this topology\" section.\n4. Only if it still does not work, give me 2–3 options, each with its measured cost: which spec to relax and to what, how much more current or area, which topology to switch to. [Optional: concessions I can accept, e.g. the most current allowed]"
+    },
+    {
+      "id": "s14",
+      "group": "stuck",
+      "title": "[Stuck] 14. Answer the agent's options: record the decision, lift the STOP, carry on",
+      "prompt": "For the gate we are stuck at, my decision is: <which option, which spec changes to what, how much more current/area, or simply accept the current result and move on>. Use {connection}.\n1. Act on my decision as follows: trying a different direction at this gate → run design_flow.py decide --user to record it in 5f and unlock the gate (at most 2 per gate); a spec limit changed or the topology is to change → update spec.json (marked user) and reopen the first affected gate; accepting the current measured value that misses the target and moving on → update the limit and then gate, or write the failing value in the skip reason and report \"FAIL (accepted by user)\"; do not record it as NOT RUN, as if it had never run.\n2. Carry on with this decision; close the gate as soon as every hard limit passes, and report the result in five lines or fewer. [Optional: if there are several designs, name the folder]"
+    },
+    {
+      "id": "s15",
+      "group": "tools",
+      "title": "[Tools] 15. First time with this PDK: build gm/ID lookup tables",
+      "prompt": "Build gm/ID lookup tables for this PDK, entirely in the background and without writing into the PDK library. Use {connection}. Load @analog-design-methodology and @virtuoso-design-sim:\n1. Devices: <the actual NMOS and PMOS device names; if unsure, write \"not sure\" and you list them read-only first for me to pick>; supply <VDD>; temperature 27 °C.\n2. Take the model files and section from a netlist exported from any testbench in <writable library>; ask me only if that does not work.\n3. Use L = 1, 2, 3, 4, 6 and 10 times the minimum L (add --allow-partial if the process restricts L to a grid); generate the netlists with gmid_lut.py, run them with classic spectre and build the tables, and record where the tables are and under which conditions in design_state.md."
+    },
+    {
+      "id": "s16",
+      "group": "tools",
+      "title": "[Tools] 16. Verilog-A behavioral model + symbol + standalone testbench",
+      "prompt": "In <writable library>, create the Verilog-A behavioral model <cell>, its symbol, and a standalone testbench tb_<cell>. Use {connection}. Load @virtuoso-design-sim.\nFunction and parameters: <e.g. a filter with a given number of poles and zeros, a phase-domain model, control logic>.\nDone when: the syntax check and Check & Save report zero errors; PNGs of the symbol and testbench are exported with export_view_image.py and checked by you; one simulation is run and plotted with wave_plot.py, showing that the behavior matches the description above."
+    },
+    {
+      "id": "s17",
+      "group": "tools",
+      "title": "[Tools] 17. High-speed link and clock measurements: channel, eye diagram, phase noise, jitter, loop stability",
+      "prompt": "Run a <channel analysis / eye diagram / phase noise and jitter / loop stability> measurement on <target: cell, block name or .s4p path>. Use {connection}. Load @analog-design-methodology (read the link architecture and the matching cards first) and @virtuoso-design-sim:\n1. For conditions I did not give (data rate, load, reference clock, mask), propose values first and mark them ASSUMED for me to confirm.\n2. Use serdes_calc.py and analog_calc.py for budgets and estimates; plot waveforms, eyes and spectra with wave_plot.py straight from the result files, and look at them yourself.\n3. When reporting, keep the channel, the individual blocks and the whole link apart; an open eye does not mean the BER target is met, and loop gain is not closed-loop gain; mark what was not measured as NOT RUN."
+    },
+    {
+      "id": "s18",
+      "group": "tools",
+      "title": "[Tools] 18. Read-only breakdown of the architecture of a reference circuit or netlist",
+      "prompt": "Load @serdes-circuit-anatomy and, through {connection}, take apart read-only the transistor-level architecture of <reference library/cell or netlist path>, without changing any file:\n1. Use tree, show, roles, constraints and count of netlist_anatomy.py to find the input pairs, current mirrors, cascodes, switches and bulk connections (add --flatten for blocks built from cells).\n2. For devices the tool lists as unlabeled or unpaired, judge from the connectivity yourself and explain; trace the signal and current paths instead of guessing polarity from net names alone. If you need to see a drawing, export a PNG with export_view_image.py.\n3. Summarize the role of each key device, the key nodes and what the control codes do, and keep \"connections actually seen\" apart from \"inferences still to be verified by simulation\"."
+    },
+    {
+      "id": "s19",
+      "group": "tools",
+      "title": "[Tools] 19. Look up SKILL functions or PDK device pins/CDF, or export images and netlists",
+      "prompt": "Load @virtuoso-control and look things up read-only, without changing any cell. Use {connection}. Keep only the line you need:\n• SKILL function: look up the correct syntax and return value of <function or feature keyword> with skill-find/skill-info.\n• PDK device: look up the actual pins and editable CDF parameters of <PDK library>/<device name> with inspect_cell_info.py --sizing.\n• Export: export <library>/<cell> as a PNG with export_view_image.py, or export its Spectre netlist to the working folder."
+    },
+    {
+      "id": "s20",
+      "group": "tools",
+      "title": "[Tools] 20. Open noVNC so the agent can show you around or help with the Virtuoso screen",
+      "prompt": "Load @virtuoso-control and @virtuoso-design-sim, and open noVNC so I can see the Virtuoso screen:\n1. The VNC address is in the Project Context of AGENTS.md; if it is not there, ask me for \"host:display\" and record it. Do not ask for the password and do not record it; I type it on the screen myself.\n2. Start it with setup_vnc.py --ensure and open the connection page in the built-in browser.\n3. After login, always stay read-only while you help me <show, find or troubleshoot: e.g. the Maestro Results tab, a feature, an unexplained pop-up>; if a dialog of unknown origin appears, tell me first and do not close it yourself."
+    }
+  ]
+}

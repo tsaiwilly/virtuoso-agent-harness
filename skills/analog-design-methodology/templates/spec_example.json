@@ -1,0 +1,22 @@
+{
+  "_note": "FORMAT EXAMPLE ONLY. The metric names and numbers below belong to one invented amplifier; they are not requirements. Replace them with the metrics and limits of this project. A limit the user did not give is a proposal: mark it ASSUMED in design_state.md and ask.",
+  "cell": "ota5t_example",
+  "conditions": [
+    "tt_vnom_85",
+    "ss_vlow_m40", "ss_vlow_125", "ss_vhigh_m40", "ss_vhigh_125",
+    "ff_vlow_m40", "ff_vlow_125", "ff_vhigh_m40", "ff_vhigh_125",
+    "sf_vlow_m40", "sf_vlow_125", "sf_vhigh_m40", "sf_vhigh_125",
+    "fs_vlow_m40", "fs_vlow_125", "fs_vhigh_m40", "fs_vhigh_125"
+  ],
+  "default_target_margin": 0.10,
+  "overdesign_factor": 3,
+  "metrics": [
+    {"name": "A0",     "unit": "dB",   "min": 30,     "target_margin_abs": 2},
+    {"name": "GBW",    "unit": "Hz",   "min": 50e6},
+    {"name": "PM",     "unit": "deg",  "min": 60,     "target_margin_abs": 5},
+    {"name": "SR",     "unit": "V/us", "min": 20},
+    {"name": "Vos3s",  "unit": "mV",   "max": 5,      "target_margin_abs": 0.5},
+    {"name": "Idd",    "unit": "uA",   "max": 60,     "objective": "minimize"},
+    {"name": "Area",   "unit": "um2",  "objective": "minimize"}
+  ]
+}

@@ -1,0 +1,118 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.9", "3.12"]
+        exclude:
+          # setup-python has no Python 3.9 build for the newest Ubuntu runner image
+          - os: ubuntu-latest
+            python: "3.9"
+        include:
+          - os: ubuntu-24.04
+            python: "3.9"
+          - os: macos-latest
+            python: "3.12"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Skill check
+        run: python -X utf8 dev/check_skill.py
+      - name: Unit tests
+        run: python -X utf8 -m unittest discover -s dev/tests
+      - name: Privacy scan
+        run: python -X utf8 dev/check_public.py
+      - name: Starter prompts match the console
+        run: python -X utf8 dev/check_starters.py
+
+  installer-ubuntu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install venv support and the OpenSSH client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-venv openssh-client
+      - name: Help and prerequisite check with the system python3
+        run: |
+          python3 installer --help
+          python3 installer check
+
+  installer-rocky8:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container: rockylinux:8
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Install git, tar, Python 3.6, Python 3.9 and the OpenSSH client
+        run: |
+          dnf install -y git tar python36 python39 openssh-clients
+          alternatives --set python3 /usr/bin/python3.6
+          python3 --version
+      - uses: actions/checkout@v7
+      - name: The system python3 (3.6) gets the Python 3.9 hint, not a traceback
+        run: |
+          set +e
+          out=$(python3 installer --help 2>&1)
+          code=$?
+          set -e
+          printf '%s\n' "$out"
+          test "$code" -eq 1
+          printf '%s\n' "$out" | grep -F "Python 3.6 is too old; Python 3.9 or newer is required."
+          printf '%s\n' "$out" | grep -F "sudo dnf install python39"
+          if printf '%s\n' "$out" | grep -q Traceback; then exit 1; fi
+      - name: vbsetup unit tests on Python 3.9
+        run: python3.9 -X utf8 -m unittest discover -s dev/tests -p "test_vbsetup_*.py"
+      - name: Prerequisite check on Python 3.9
+        run: python3.9 installer check
+
+  console:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Stage, build and verify the console
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $st = Join-Path $env:RUNNER_TEMP 'vb-stage'
+          $cand = Join-Path $env:RUNNER_TEMP 'vb-cand'
+          New-Item -ItemType Directory $cand | Out-Null
+          powershell -NoProfile -ExecutionPolicy Bypass -File console-src\stage-skills.ps1 -RepoRoot . -Out $st
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          powershell -NoProfile -ExecutionPolicy Bypass -File console-src\build.ps1 -SkillsRoot $st -OutputPath (Join-Path $cand 'console.exe')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          powershell -NoProfile -ExecutionPolicy Bypass -File console-src\verify-bundle.ps1 -Candidate (Join-Path $cand 'console.exe') -ReleaseSkills $st
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: console-exe
+          path: ${{ runner.temp }}/vb-cand/console.exe

@@ -1,0 +1,55 @@
+name: Bug report
+description: A command, a button or a skill does not work as the docs say.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before you paste anything, replace host names, account names, paths and passwords with placeholders
+        (for example `eda.example.com`, `alice`, `/home/alice/project`), and leave out design data such as
+        netlists, model names and simulation results. Report a security problem privately instead, through the
+        link on the previous page.
+  - type: textarea
+    id: ran
+    attributes:
+      label: What you ran
+      description: The command, the window button or what you asked the agent, and from which folder.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: The full output or message, and what you expected instead.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: OS
+      placeholder: Windows 11, Ubuntu 24.04, RHEL 8, macOS 15
+    validations:
+      required: true
+  - type: input
+    id: python
+    attributes:
+      label: Python version
+      placeholder: the output of python --version (python3 --version on Linux and macOS)
+    validations:
+      required: true
+  - type: input
+    id: agent
+    attributes:
+      label: Agent
+      placeholder: Claude Code, OpenCode, Codex or another agent, with its version; "none" for the installer alone
+    validations:
+      required: true
+  - type: checkboxes
+    id: placeholders
+    attributes:
+      label: Private data
+      options:
+        - label: I replaced host names, account names, paths and passwords with placeholders and removed design data.
+          required: true

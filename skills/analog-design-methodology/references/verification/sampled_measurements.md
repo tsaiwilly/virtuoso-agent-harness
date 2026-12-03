@@ -1,0 +1,17 @@
+# ADC, slicer and clock measurements
+
+## ADC: sample valid codes, then compute metrics
+
+- Decode the signed/unsigned output word at the valid strobe, once per conversion, after startup and pipeline latency. Check sample count, uniform cadence, clipping and missing conversions. Never FFT adaptive Spectre time steps as if they were uniformly sampled codes.
+- For a coherent sine use `fin = k*fs/N` with integer `k` coprime to record length `N`. Otherwise document window, coherent gain, noise bandwidth and bins assigned to each tone. Set the analysis band; fold harmonics about Nyquist before assigning power. An overlapping harmonic and fundamental cannot be separated by labeling the same bin twice.
+- From **linear powers**: `SINAD=10 log10(Pfund/(Pnoise+Pdist))`; SNR excludes harmonic distortion; SFDR compares the fundamental with the largest spur in band. Report dBc vs dBFS. `ENOB=(SINAD−1.76)/6.02` assumes the usual full-scale sine convention; report amplitude and any correction. Example: 62 dB SINAD corresponds to about 10 bits under that convention.
+- For static linearity, collect a histogram under a calibrated ramp or sine; their expected code populations differ. `DNL[k]=measured_code_width/ideal_LSB−1`; accumulate DNL for INL with specified endpoint or best-fit convention. Separate missing codes from insufficient sample coverage; report histogram methodology and exclusions.
+- Before changing sampling capacitance, comparator bias or reference drive, distinguish thermal noise, incomplete settling, reference droop and distortion by level/frequency sweeps. A larger capacitor can improve sampling noise while worsening settling.
+## Slicer / clocked comparator: find a boundary
+
+Define clock edge, overdrive, common mode, reset state, threshold and decision deadline. Measure a comfortable baseline; sweep relative input/clock timing separately in both directions. Classify correct and timely, wrong polarity, unresolved by deadline, or invalid excitation. Bracket a pass and fail before interval search; if behavior is nonmonotonic or noisy, use a sweep or repeated decisions rather than deterministic bisection. Record resolution and both bracket endpoints. Compare extra regeneration current against power, input kickback and offset. Do not substitute a flip-flop delay degradation percentage for a slicer spec.
+## PLL / VCO: phase noise to time jitter
+
+Confirm lock or periodic steady state, observation node, carrier frequency, offset band and spectral convention. For small phase noise with **single-sideband** `L(f)` in dBc/Hz, `σt = sqrt(2 ∫ 10^(L(f)/10) df)/(2π fcarrier)` with `df` in Hz. Integrate linear density over linear frequency intervals, even on a log-spaced grid. Do not double a two-sided spectrum already integrated on both sides. Specify whether discrete spurs are excluded or accounted separately as line power. Integrated phase jitter is not a direct measurement of cycle-to-cycle jitter.
+
+Offline check: flat −100 dBc/Hz over a bandwidth of 1 MHz at a 1 GHz carrier gives about 2.25 ps RMS (spurs excluded). Before changing loop bandwidth compare transferred reference/divider noise and VCO contributions in the specified band; recheck lock time, stability and spurs after the change.

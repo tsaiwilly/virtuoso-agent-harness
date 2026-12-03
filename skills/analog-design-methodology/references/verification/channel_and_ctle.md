@@ -1,0 +1,13 @@
+# Channel and CTLE: three different measurements
+
+1. **Channel alone:** identify Touchstone frequency unit, format, each port's reference impedance, TX/RX ends, pair membership and polarity from the fixture or supplier (`python <skill>/scripts/serdes_calc.py s4p <channel.s4p> --pair 1,2,3,4 --baud <symbol_rate>` checks passivity `sigma_max(S) <= 1`, reciprocity, and compares pairing conventions when `--pair` is omitted). A `.s4p` extension establishes none of the port ordering. Convert to mixed mode with that mapping. Record `Sdd21`, return loss and relevant mode conversion; state reference planes. De-embed only an identified fixture with appropriate calibration data, avoiding double removal.
+2. **Equalizer alone:** preserve input common mode, bias and actual output load. From differential AC record `H=Vout_diff/Vin_diff`, gain at the chosen low-frequency reference, peak frequency, relative peaking and gain at `symbol_rate/2`. Use symbol rate, not bit rate for PAM4. Higher peaking can also amplify noise or consume headroom.
+3. **Combined link:** power-wave S-parameters and loaded voltage gain are different quantities. Cascade compatible networks with consistent termination/reference impedance or simulate the terminated channel and receiver together. Compare eyes at the same decision plane, pattern, swing, transient discard, timing reference, noise and sampling phase. Record height in volts and width in UI at the stated threshold or BER criterion; for PAM4 report each eye.
+
+## Offline acceptance exercises (synthetic data)
+
+| Given | Expected interpretation |
+|---|---|
+| Ports 1/2 = TX+/−, 3/4 = RX+/−; identical real reference impedances, `S31=S42=S13=S24=1`, all other entries zero at a test frequency. | `Sdd21=(S31−S32−S41+S42)/2=1` (0 dB); differential-to-common transmission is zero. This shortcut assumes this exact ordering and normalization. |
+| Same numbers, but no physical port assignment. | Report conditional results only; request mapping or fixture evidence. Through paths alone cannot identify the physical polarities. |
+| 20 GBd NRZ; loaded CTLE magnitude −4 dB at reference, +2 dB peak at 9 GHz, +1 dB at 10 GHz. Channel `Sdd21` at 10 GHz is −8 dB. | Relative peaking = 6 dB; Nyquist gain = +1 dB. Combined eye improvement is **not measured**. To select a setting, compare channel-only and equalized eyes under the same bench; do not declare a −7 dB link solely from these numbers. |
