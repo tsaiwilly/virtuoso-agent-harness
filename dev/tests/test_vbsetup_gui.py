@@ -1145,6 +1145,20 @@ class FitTests(WindowBase):
     """The window is never smaller than its content asks for (up to the screen), so the host and password
     entries keep their width at a high tk scaling, in both languages and after a language switch."""
 
+    def setUp(self):
+        super().setUp()
+        # The tk scaling at each moment the window measured the screen. Tk on macOS can put its own scaling back
+        # as the window opens or settles, before or after the fit, and the usable screen size depends on it.
+        self.fit_scaling = []
+        self.usable_size = gui.usable_size
+
+        def measured(root):
+            self.fit_scaling.append(float(root.tk.call("tk", "scaling")))
+            return self.usable_size(root)
+        patcher = mock.patch.object(gui, "usable_size", measured)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def scale(self, factor):
         """tk scaling factor, with every named font realized again at it (a size in pixels becomes points).
 
@@ -1152,7 +1166,6 @@ class FitTests(WindowBase):
         caller puts it back while its root is still there.
         """
         old = float(self.root.tk.call("tk", "scaling"))
-        self.scaling = factor
         self.root.tk.call("tk", "scaling", factor)
         for name in tkfont.names(self.root):
             font = tkfont.Font(root=self.root, name=name, exists=True)
@@ -1174,13 +1187,12 @@ class FitTests(WindowBase):
 
     def assert_fits(self, app):
         width, height = self.settle()
-        # Tk on macOS can put its own tk scaling back while the window settles; the usable screen size depends on
-        # it, so measure at the scaling the window was fitted at.
-        self.root.tk.call("tk", "scaling", self.scaling)
+        # Measure at the scaling the window was fitted at (see setUp).
+        self.root.tk.call("tk", "scaling", self.fit_scaling[-1])
         self.root.update_idletasks()
         for entry in (app.host_entry, app.password_entry):
             self.assertGreaterEqual(entry.winfo_width(), entry.winfo_reqwidth(), (app.lang, str(entry)))
-        usable_w, usable_h = gui.usable_size(self.root)
+        usable_w, usable_h = self.usable_size(self.root)
         content_w, content_h = app.content_size()
         if content_h - app._message_slack() > usable_h:      # the controls scroll: room for the page's scrollbar
             content_w += app.page_bar.winfo_reqwidth()
@@ -1211,6 +1223,23 @@ class FitTests(WindowBase):
 
     def test_fits_at_scaling_2_chinese_first(self):
         self.run_switches("zh-TW", "en", "zh-TW")        # English needs more room: the window grows
+
+    def test_fits_when_tk_puts_its_scaling_back_before_the_fit(self):
+        """Tk on macOS can put its own tk scaling back as the window opens, before the window is fitted; on a
+        screen the window fills, the check must use the screen size the window was fitted to."""
+        for name, value in (("winfo_screenwidth", 1024), ("winfo_screenheight", 768)):
+            patcher = mock.patch.object(self.root, name, return_value=value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        fit = gui.App._fit
+
+        def fit_after_reset(app, first):
+            app.root.tk.call("tk", "scaling", 1.0)
+            return fit(app, first)
+        patcher = mock.patch.object(gui.App, "_fit", fit_after_reset)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.run_switches("zh-TW", "en", "zh-TW")
 
     def test_fits_at_scaling_2_on_a_short_screen(self):
         """At scaling 2.0 on 1366x768 the controls scroll, so the width keeps room for the page's scrollbar."""
