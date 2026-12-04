@@ -62,6 +62,29 @@ class TestReadme(unittest.TestCase):
             for needle in common + own:
                 self.assertIn(needle, text, (f, needle))
 
+    def test_in_page_links_resolve(self):
+        """Every #link in a README lands on an explicit anchor or on a heading's GitHub anchor."""
+        for f in FILES:
+            text = read(f)
+            anchors = set(re.findall(r'<a (?:id|name)="([^"]+)"', text))
+            for heading in re.findall(r"^#{1,6} (.+)$", text, re.M):
+                anchors.add(re.sub(r"[^\w\- ]", "", heading.strip().lower()).replace(" ", "-"))
+            links = re.findall(r"\]\(#([^)]+)\)", text) + re.findall(r'href="#([^"]+)"', text)
+            for link in links:
+                self.assertIn(link, anchors, (f, link))
+
+    def test_quick_start_ways_link_to_their_sections(self):
+        """The Quick start table links each way to its numbered section, which carries the matching anchor."""
+        for f, word, title in (("README.md", "way", "Quick start"), ("README.zh-TW.md", "方式", "快速開始")):
+            text = read(f)
+            section = text.split("\n## %s\n" % title, 1)[1].split("\n### ", 1)[0]
+            cells = " ".join(line for line in section.splitlines() if line.startswith("|"))
+            self.assertIn(word, cells, f)
+            self.assertNotIn(word + " ", re.sub(r"\[%s \d\]\(#way-\d\)" % word, "", cells), f)    # no plain "way N"
+            for n in sorted(set(re.findall(r"\[%s (\d)\]\(#way-\1\)" % word, cells))):
+                self.assertRegex(text, r'<a id="way-%s"></a>\n### %s\. ' % (n, n), (f, n))
+            self.assertEqual(sorted(set(re.findall(r"#way-(\d)", cells))), ["1", "2", "3", "4"], f)
+
     def test_commands_named_in_readme_exist(self):
         for f in FILES:
             for flag in re.findall(r"install_skills\.py (skills|rules)", read(f)):

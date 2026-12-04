@@ -94,12 +94,13 @@ A working setup has two parts: **the skills**, where your agent runs, and **the 
 
 | Your setup | Skills | Bridge |
 |---|---|---|
-| Claude Code, Virtuoso on a Linux server | way 1 | way 4 (or way 3 on Windows) |
-| OpenCode on Windows, Virtuoso on a Linux server | way 3 does both | |
-| Any agent on Linux or macOS, Virtuoso on a server | way 2, or `install-skills` in way 4 | way 4 |
+| Claude Code, Virtuoso on a Linux server | [way 1](#way-1) | [way 4](#way-4) (or [way 3](#way-3) on Windows) |
+| OpenCode on Windows, Virtuoso on a Linux server | [way 3](#way-3) does both | |
+| Any agent on Linux or macOS, Virtuoso on a server | [way 2](#way-2), or `install-skills` in [way 4](#way-4) | [way 4](#way-4) |
 
 Words such as skill, CIW, bridge and MCP are explained at the top of the [install guide](docs/en/install.md).
 
+<a id="way-1"></a>
 ### 1. Claude Code plugin
 
 Skills, MCP server and the design-flow hook in one step:
@@ -111,6 +112,7 @@ claude plugin install virtuoso-agent-harness@virtuoso-agent-harness
 
 For workspace rules, run `/setup-workspace` in your project (shown as `/virtuoso-agent-harness:setup-workspace`). It shows the plan and asks, then writes an `AGENTS.md` and a `CLAUDE.md` that imports it.
 
+<a id="way-2"></a>
 ### 2. Release zip and `install_skills.py` (any agent)
 
 Download `virtuoso-agent-harness-skills-<version>.zip` from the [Releases page](https://github.com/tsaiwilly/virtuoso-agent-harness/releases), unzip it (one folder, `virtuoso-agent-harness-skills-<version>/`) and run from inside that folder:
@@ -124,10 +126,12 @@ python tools/install_skills.py rules  --project <your project>
 
 On Linux and macOS use `python3` (on RHEL 8: `python3.9`). On Windows use `py` if `python` opens the Microsoft Store. The installer prints its plan and writes only after you answer `y` (`--dry-run` shows the plan only). A skill folder with the same name is replaced only after you agree, and the old one goes to `<skills folder>.backup/`. An existing `AGENTS.md` is never overwritten (the rules go to `AGENTS.new.md`).
 
+<a id="way-3"></a>
 ### 3. Windows console (OpenCode, Virtuoso on a Linux server)
 
 The console sets up passwordless SSH, installs the bridge client and the skills for OpenCode, and opens noVNC. Its window is in Traditional Chinese; for an English window use way 4 (`py installer gui`). Get the EXE from the [Releases page](https://github.com/tsaiwilly/virtuoso-agent-harness/releases) (it is not code-signed; the [install guide](docs/en/install.md) explains the SmartScreen warning and how to check the file) or build it from `console-src/`.
 
+<a id="way-4"></a>
 ### 4. `python3 installer` (Linux, macOS or Windows, Virtuoso on a server)
 
 Needs Python 3.9+ and an OpenSSH client, nothing else. Run it from the unzipped release folder or a clone (`git clone https://github.com/tsaiwilly/virtuoso-agent-harness.git`):

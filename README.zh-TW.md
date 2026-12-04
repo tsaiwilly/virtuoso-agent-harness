@@ -94,12 +94,13 @@
 
 | 你的環境 | skill | bridge |
 |---|---|---|
-| Claude Code，Virtuoso 在 Linux 伺服器 | 方式 1 | 方式 4（Windows 也可用方式 3） |
-| Windows 上的 OpenCode，Virtuoso 在 Linux 伺服器 | 方式 3 兩者都裝 | |
-| Linux 或 macOS 上的任何 agent，Virtuoso 在伺服器 | 方式 2，或方式 4 的 `install-skills` | 方式 4 |
+| Claude Code，Virtuoso 在 Linux 伺服器 | [方式 1](#way-1) | [方式 4](#way-4)（Windows 也可用[方式 3](#way-3)） |
+| Windows 上的 OpenCode，Virtuoso 在 Linux 伺服器 | [方式 3](#way-3) 兩者都裝 | |
+| Linux 或 macOS 上的任何 agent，Virtuoso 在伺服器 | [方式 2](#way-2)，或[方式 4](#way-4) 的 `install-skills` | [方式 4](#way-4) |
 
 skill、CIW、bridge、MCP 等用語的說明，在[安裝說明](docs/zh-TW/install.md)的開頭。
 
+<a id="way-1"></a>
 ### 1. Claude Code plugin
 
 skill、MCP server 和進度掛鉤一次裝好：
@@ -111,6 +112,7 @@ claude plugin install virtuoso-agent-harness@virtuoso-agent-harness
 
 需要工作區規則時，在專案裡執行 `/setup-workspace`（顯示為 `/virtuoso-agent-harness:setup-workspace`）。它會先列出計畫並詢問，同意後才寫入 `AGENTS.md`，以及一份引用它的 `CLAUDE.md`。
 
+<a id="way-2"></a>
 ### 2. 發布的 zip 加 `install_skills.py`（任何 agent）
 
 從 [Releases 頁面](https://github.com/tsaiwilly/virtuoso-agent-harness/releases)下載 `virtuoso-agent-harness-skills-<version>.zip`，解壓縮（會得到一個資料夾 `virtuoso-agent-harness-skills-<version>/`），進到該資料夾內執行：
@@ -124,10 +126,12 @@ python tools/install_skills.py rules  --project <你的專案>
 
 Linux 與 macOS 請用 `python3`（RHEL 8 上是 `python3.9`）。Windows 上如果 `python` 會開啟 Microsoft Store，請改用 `py`。安裝工具會先印出計畫，回答 `y` 才寫入（`--dry-run` 只印計畫）。同名的 skill 資料夾只有在你同意後才會被取代，舊的會移到 `<skills 資料夾>.backup/`；已經有 `AGENTS.md` 時絕不覆蓋，規則改存成 `AGENTS.new.md`。
 
+<a id="way-3"></a>
 ### 3. Windows 控制台（OpenCode，Virtuoso 在 Linux 伺服器）
 
 控制台會設定免密碼 SSH、安裝 bridge 用戶端與 OpenCode 用的 skill，並開啟 noVNC。控制台視窗只有繁體中文；需要英文介面時，請用方式 4（`py installer gui`）。EXE 在 [Releases 頁面](https://github.com/tsaiwilly/virtuoso-agent-harness/releases)（沒有程式碼簽章；Windows SmartScreen 的警告與怎麼核對檔案，見[安裝說明](docs/zh-TW/install.md)），也可以從 `console-src/` 自行建置。
 
+<a id="way-4"></a>
 ### 4. `python3 installer`（Linux、macOS 或 Windows，Virtuoso 在伺服器）
 
 只需要 Python 3.9 以上和 OpenSSH 用戶端，不需其他套件。在解壓縮後的 release 資料夾或 clone（`git clone https://github.com/tsaiwilly/virtuoso-agent-harness.git`）裡執行：
