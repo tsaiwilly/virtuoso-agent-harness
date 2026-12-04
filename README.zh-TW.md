@@ -3,7 +3,7 @@
 [English](README.md) | 繁體中文
 
 <p align="center">
-  <a href="https://tsaiwilly.github.io/virtuoso-agent-harness/#zh"><img src="assets/banner.png" alt="Virtuoso AI Skills：把類比設計的做法，變成 AI 讀得懂的工具箱" width="100%"></a>
+  <a href="https://tsaiwilly.github.io/virtuoso-agent-harness/#zh"><img src="assets/banner.png" alt="Virtuoso AI Skills：Cadence Virtuoso 與 Spectre 的 AI agent 技能，分四步：查資料、計算、建圖與模擬、證明" width="100%"></a>
 </p>
 
 <p align="center">
@@ -20,49 +20,55 @@
 
 <p align="center">作者：<b>蔡騰輝 Willy Tsai</b> · tsaiwilly0911 [at] gmail [dot] com<br><sub>個人獨立架構研究（開源），與任何雇主或商業機構無關。</sub></p>
 
-**把類比設計的做法，變成 AI 讀得懂的工具箱。**
+**Cadence Virtuoso 與 Spectre 的 AI agent 技能。**
 
-Virtuoso AI Skills 教 AI 程式助理像細心的類比設計工程師一樣操作 **Cadence Virtuoso 與 Spectre**：先查證再動手、用工具計算而不心算、證據沒存檔之前不說「通過」。
+讓 Claude Code、OpenCode、Codex 或本機 LLM 幫你做 sizing、模擬和 sign-off，每個數字都有證據。AI 會像細心的類比設計工程師一樣工作：先查證再動手、用工具計算而不心算、證據沒存檔之前不說「通過」。
 
-支援 Claude Code、OpenCode、Codex，以及其他會讀 `SKILL.md` 資料夾的 agent，包括**跑在 Windows 本機的 LLM**，經 **SSH 操作 Linux 伺服器**上的 Virtuoso。
+支援所有會讀 `SKILL.md` 資料夾的 agent，包括**跑在 Windows 本機的 LLM**，經 **SSH 操作 Linux 伺服器**上的 Virtuoso。
 
 👉 **[開啟中文投影片](https://tsaiwilly.github.io/virtuoso-agent-harness/#zh)**：18 頁簡報加 12 章技術報告，中英文可切換。
 
-## 這是什麼
+## 它做什麼
 
-六個 agent skill 資料夾：知識卡、離線計算工具，以及安全的 Virtuoso 包裝函式。把它們裝在 agent 執行的機器上，讓 agent 連到你的 Virtuoso，再用一般的話提出需求，例如「*設計一個兩級 OTA，負載 5 pF，相位裕度 60°*」。agent 接著會：
+六個 agent skill 資料夾：知識卡、離線計算工具，以及安全的 Virtuoso 包裝函式。把它們裝在 agent 執行的機器上，讓 agent 連到你的 Virtuoso，再用一般的話提出需求，例如「*設計一個兩級 OTA，負載 5 pF，相位裕度 60°*」。agent 接著分四步做：
 
-1. **先查證。** 讀取真實的 PDK 元件名稱、腳位與 CDF 參數，並從伺服器上的 Cadence 文件查詢正確的 SKILL 語法。
-2. **用工具計算。** 尺寸來自用你自己的 PDK 建立的 gm/ID 查表；每條公式都在 Python 裡算，不靠模型心算。
-3. **建置與模擬。** 畫出電路圖、符號與測試平台，用 Spectre 或 Maestro 跑至少 17 個 PVT corner 與蒙地卡羅，結果轉成 CSV 讀回。
-4. **拿出證據。** 只有 `spec_check.py` 判定每項規格在每個 corner 都 PASS，而且 21 道簽核關卡都已用證據檔關閉，設計才算通過。
+1. **查資料。** 讀取真實的 PDK 元件名稱、腳位與 CDF 參數，並從伺服器上的 Cadence 文件查詢正確的 SKILL 語法，而不是自己編名稱或 API。
+2. **計算。** 尺寸來自用你自己的 PDK 建立的 gm/ID 查表；每條公式都在 Python 裡算，不靠模型心算。
+3. **建圖與模擬。** 畫出電路圖、符號與測試平台，用 Spectre 或 Maestro 跑至少 17 個 PVT corner 與蒙地卡羅，結果轉成 CSV 讀回。
+4. **證明。** 只有 `spec_check.py` 判定每項規格在每個 corner 都 PASS，而且 21 道簽核關卡都已用證據檔關閉，設計才算通過。無聲的錯誤就在這一步攔下：Spectre 跑完穩定度模擬回報 0 errors，AI 讀回的相位裕度卻可能差了 180°（讀成 −89°，實際是 +91°）。
 
 **適合誰：** 已經有 Virtuoso、Spectre 與 PDK 的類比、混訊與 SerDes 設計工程師，想讓 AI agent 跑繁瑣的迴圈（定尺寸、掃描、corner、出圖），又不想盲目相信它。
 
 **不是什麼：** 這不是 Cadence 的產品，不含任何 PDK 或 Cadence 軟體，也不會取代工程師的設計決定。
 
-## 為什麼：「零報錯」不等於「正確」
+通用 AI 懂課本，但不認識你的工具。上面每一步都對應一個無聲陷阱：自己編的名稱、看似正常其實不對的結果、長對話裡忘記進度、心算出錯。
 
-通用 AI 懂課本，但不認識你的 Virtuoso、你的 PDK，也分不出什麼樣的模擬結果才可信。
-
-簡報裡的真實例子：Spectre 跑完穩定度（STB）模擬，回報 **0 errors**，通用 AI 卻讀回 **−89°** 的相位裕度。真正的裕度是 **+91°**：它照抄的量測式差了 180°。沒有任何東西失敗，所以也沒有任何警告。這套技能就是要在任何人相信這個數字之前，把這類錯誤攔下來。
-
-<p align="center"><img src="assets/zh-slide-01-overview.png" alt="第 1 頁：總覽與 −89° 相位裕度實例，有無技能的對照" width="100%"></p>
-
-同樣的情況出現在整個流程：介面不熟、結果看似正常其實不對、長對話裡忘記進度、心算出錯。每一種都有對應的無聲陷阱，也都有對應的防護。
-
-<p align="center"><img src="assets/slide-02-silent-traps.png" alt="第 2 頁：四個現場缺口與六個無聲陷阱" width="100%"></p>
+<p align="center"><img src="assets/slide-silent-traps.png" alt="通用 AI 在 Virtuoso 裡會錯在哪裡：四個缺口、六個無聲陷阱與各自的防線" width="100%"></p>
 
 ## 你會得到什麼
 
-- **模糊需求也有清楚的下一步。** 每回合固定四步：找出下一步、讀對應的知識卡、用工具執行、以證據結束這一步。未知項先自己查、問一次（最多 3 個問題），或標成 `ASSUMED`，不會偷偷用猜的。
-- **長對話不會忘記進度。** 設計狀態存在 `design_state.md` 檔案裡。換新對話、隔天繼續或換一個模型，都從同一步接續。卡關時，兩段煞車（STALLED → STOP）把控制權交還給你。
-- **用 gm/ID 定尺寸，不用猜。** 先選 gm/ID，再從你的 PDK 建立的查表找出 W、L 與 I<sub>D</sub>；查表含低 V<sub>DS</sub> 欄位，不會高估 cascode 的增益。
-- **電路卡住時有方法。** 每個候選修法（某個參數 +20%）各模擬一次，選出能修好失敗規格、代價最低的那一個。
-- **幾秒讀懂任意網表。** 唯讀解析階層、電流鏡比例、高阻抗節點，以及哪顆元件會影響哪顆。
-- **畫出乾淨的電路圖，不碰你的螢幕。** 元件擺在固定格點上，符號的電源在上、輸出在右，PNG 在背景匯出：不搶滑鼠、不鎖視窗。
-- **佈局前先補寄生。** `parcap` 加上標記 `lvsIgnore=t` 的繞線電容估計值：Spectre 會算進去、LVS 會忽略，萃取之後效能依然站得住。
+**查資料**
+
+- **模糊需求不會變成瞎猜。** 每回合都走同一套流程：找出下一步、讀對應的知識卡、用工具執行、以證據結束這一步。未知項先自己查、問一次（最多 3 個問題），或標成 `ASSUMED`。
+- **幾秒讀懂陌生網表。** 唯讀解析階層、電流鏡比例、高阻抗節點，以及哪顆元件會影響哪顆。
+
+**計算**
+
+- **尺寸查表而來，不用猜。** 先選 gm/ID，再從你的 PDK 建立的查表找出 W、L 與 I<sub>D</sub>；查表含低 V<sub>DS</sub> 欄位，不會高估 cascode 的增益。在四個測試設計上，手算預測的直流增益與第一次模擬相差在 1.5 dB 以內。
+
+**建圖與模擬**
+
+- **電路圖乾淨，螢幕還是你的。** 元件擺在固定格點上，符號的電源在上、輸出在右，PNG 在背景匯出：不搶滑鼠、不鎖視窗。
+- **佈局前先補寄生。** 在電路圖補上繞線電容估計值：Spectre 會算進去、LVS 會忽略（`parcap`，標記 `lvsIgnore=t`）。
+- **電路卡住時有方法，不靠試誤。** 每個候選修法（某個參數 +20%）各模擬一次，選出能修好失敗規格、代價最低的那一個。
+
+**證明**
+
 - **如實簽核。** 九個階段（S1–S9）、21 道證據關卡、至少 17 個 PVT corner 與真正的蒙地卡羅良率。不接受三個 corner 或 30 次模擬的捷徑：30 次全過只證明良率約 90%。
+
+**貫穿每一步**
+
+- **長對話不會忘記進度。** 設計狀態存在 `design_state.md` 檔案裡，換新對話、隔天繼續或換一個模型，都從同一步接續。卡關時，兩段煞車（STALLED → STOP）把控制權交還給你。
 
 | | |
 |---|---|
@@ -71,16 +77,16 @@ Virtuoso AI Skills 教 AI 程式助理像細心的類比設計工程師一樣操
 | **30 支腳本** | 29 支 Python（約 16,000 行，**只用標準函式庫**：本機不需要授權、PDK 或 numpy）與 1 支 C shell 腳本 |
 | **21 道證據關卡** | S1–S9 簽核；每道關卡都靠存檔的證據關閉，不靠模型的記憶 |
 
-電路家族：放大器、電源與參考電壓、資料轉換器與濾波器、高速 SerDes、時脈與射頻（PLL、CDR、VCO、LNA）。在四個測試設計上，gm/ID 手算預測的直流增益與第一次模擬相差在 1.5 dB 以內。
+電路家族：放大器、電源與參考電壓、資料轉換器與濾波器、高速 SerDes、時脈與射頻（PLL、CDR、VCO、LNA）。
 
 <table>
   <tr>
-    <td width="50%"><img src="assets/slide-09-gm-id.png" alt="第 9 頁：gm/ID 定尺寸"><br><sub><b>gm/ID 定尺寸。</b>先選 gm/ID，再從 PDK 查表找出 W、L 與 I<sub>D</sub>。</sub></td>
-    <td width="50%"><img src="assets/slide-16-parasitic-cap.png" alt="第 16 頁：佈局前寄生電容計算器"><br><sub><b>佈局前寄生。</b>逐顆元件的 W／nf／L／m 計算器，與 <code>parcap</code> 一致。</sub></td>
+    <td width="50%"><img src="assets/slide-gm-id.png" alt="gm/ID 定尺寸：先選 gm/ID，再查表換成 W、L、ID"><br><sub><b>gm/ID 定尺寸。</b>先選 gm/ID，再從 PDK 查表找出 W、L 與 I<sub>D</sub>。</sub></td>
+    <td width="50%"><img src="assets/slide-parasitic-cap.png" alt="佈局前寄生電容計算器"><br><sub><b>佈局前寄生。</b>逐顆元件的 W／nf／L／m 計算器，與 <code>parcap</code> 一致。</sub></td>
   </tr>
 </table>
 
-<p align="center"><img src="assets/slide-17-signoff.png" alt="第 17 頁：S1–S9 簽核，21 道證據子關卡、17 個 PVT corner 與誠實良率" width="100%"></p>
+<p align="center"><img src="assets/slide-signoff.png" alt="九個階段簽核：21 道證據關卡、17 個以上 PVT corner 與誠實的蒙地卡羅良率" width="100%"></p>
 
 ## 快速開始
 
@@ -146,6 +152,14 @@ agent 就在 Virtuoso 主機上執行時，先安裝 skill（方式 1 或 2）�
 
 四種方式的細節、各 Linux 發行版需要的套件、怎麼確認可以使用與怎麼還原變更：[安裝說明](docs/zh-TW/install.md) · [架構](docs/zh-TW/architecture.md)（每個步驟會寫入的檔案）· [常見問題](docs/zh-TW/faq.md)（跳板機、指紋、多組連線、移除）。
 
+## 驗證到哪裡
+
+- **800 多個自動測試**，在 CI 的 Windows、Ubuntu 與 macOS 上離線執行：計算工具對照解析解、網表讀取、進度工具與掛鉤、解剖卡的知識覆蓋探針、安裝工具與文件。
+- **實機使用：** 本套技能以 ICADVM18.1 與 Spectre 19.1 開發，Windows 控制台也實際連過真實伺服器與執行中的 Virtuoso。
+- **尚待完成：** 需要實機 Virtuoso 搭配本版固定版本 bridge 用戶端的檢查（例如把 corner 寫進真實的 Maestro view，或帶 `lvsIgnore` 電容跑真實的 LVS）。
+
+每項功能與它的狀態，列在[驗證狀態](docs/zh-TW/verification.md)。
+
 ## 運作方式
 
 - **模型可以跑在你的電腦上。** 知識查詢與所有計算都經過本機的 MCP server，它的 `run_tool` 只開放 13 支離線工具，沒有一支會碰設計資料庫。
@@ -154,9 +168,9 @@ agent 就在 Virtuoso 主機上執行時，先安裝 skill（方式 1 或 2）�
 - **為小的 context 設計。** 分四層：規則（`AGENTS.md`，一直載入）、知識（知識卡，按需載入）、工具（腳本）、記憶（磁碟上的檔案）。每回合只載入需要的那張卡，只占全部知識的幾個百分比。
 - **只有一種方式說 PASS。** 結果只從一個檢查 `spec_check.py` 輸出，使用固定的狀態詞：PASS、FAIL、INVALID（測試平台或模擬本身有問題：先修好再調電路）、UNCHECKED 與 NOT RUN。裕度太薄或過多會標成 THIN 或 OVER，沒人給過的規格會標成 ASSUMED。
 
-<p align="center"><img src="assets/slide-03-architecture.png" alt="第 3 頁：系統架構，Windows 本機 LLM 與離線 MCP，經 SSH 連到 Linux Cadence 伺服器" width="100%"></p>
+<p align="center"><img src="assets/slide-architecture.png" alt="系統架構：Windows 本機 LLM 與離線 MCP，經 SSH 連到 Linux Cadence 伺服器" width="100%"></p>
 
-<p align="center"><img src="assets/slide-11-local-vs-server.png" alt="第 11 頁：哪些在本機 Python 執行、哪些在伺服器 Spectre 執行，以及一次迭代的資料流" width="100%"></p>
+<p align="center"><img src="assets/slide-local-vs-server.png" alt="哪些在本機 Python 執行、哪些在伺服器 Spectre 執行，以及一次迭代的資料流" width="100%"></p>
 
 ## 六個 skill 資料夾
 
@@ -173,7 +187,7 @@ agent 就在 Virtuoso 主機上執行時，先安裝 skill（方式 1 或 2）�
 
 只有 `spec_check.py` 能判定 PASS 或 FAIL。進度工具把狀態記在 `design_state.md`，對話被壓縮或重開之後，工作也能正確接續。
 
-<p align="center"><img src="assets/zh-slide-08-six-skills.png" alt="第 8 頁：六大技能如何分工與交接" width="100%"></p>
+<p align="center"><img src="assets/zh-slide-six-skills.png" alt="六個 skill 資料夾如何分工與交接" width="100%"></p>
 
 ## 你現有的 Virtuoso 就能用
 
@@ -186,7 +200,7 @@ agent 就在 Virtuoso 主機上執行時，先安裝 skill（方式 1 或 2）�
 
 ## 人機分工與安全
 
-<p align="center"><img src="assets/slide-18-human-in-the-loop.png" alt="第 18 頁：AI 負責的迴圈與工程師做的決定、安全規則與提示範本" width="100%"></p>
+<p align="center"><img src="assets/slide-human-in-the-loop.png" alt="AI 負責的迴圈與工程師做的決定、安全規則與提示範本" width="100%"></p>
 
 AI 跑繁瑣的迴圈：查表、首輪手算、靈敏度掃描、corner 與 mismatch 模擬、出圖。你保留決定權：系統規格、電源範圍、最差情況的驗收標準、最終架構、是否修改既有 cell，以及功耗／面積／速度／裕度的取捨。
 
@@ -195,14 +209,6 @@ AI 跑繁瑣的迴圈：查表、首輪手算、靈敏度掃描、corner 與 mis
 - AI 不會盲點不認識的對話框。
 - SSH 與 VNC 密碼不會出現在對話或設定檔裡。
 - 同一步失敗兩次，AI 就停下來回報原始錯誤。
-
-## 驗證到哪裡
-
-- **800 多個自動測試**，在 CI 的 Windows、Ubuntu 與 macOS 上離線執行：計算工具對照解析解、網表讀取、進度工具與掛鉤、解剖卡的知識覆蓋探針、安裝工具與文件。
-- **實機使用：** 本套技能以 ICADVM18.1 與 Spectre 19.1 開發，Windows 控制台也實際連過真實伺服器與執行中的 Virtuoso。
-- **尚待完成：** 需要實機 Virtuoso 搭配本版固定版本 bridge 用戶端的檢查（例如把 corner 寫進真實的 Maestro view，或帶 `lvsIgnore` 電容跑真實的 LVS）。
-
-每項功能與它的狀態，列在[驗證狀態](docs/zh-TW/verification.md)。
 
 ## 需求
 

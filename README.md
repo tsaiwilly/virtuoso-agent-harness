@@ -3,7 +3,7 @@
 English | [繁體中文](README.zh-TW.md)
 
 <p align="center">
-  <a href="https://tsaiwilly.github.io/virtuoso-agent-harness/"><img src="assets/banner.png" alt="Virtuoso AI Skills: turn analog design practice into an AI-readable toolbox" width="100%"></a>
+  <a href="https://tsaiwilly.github.io/virtuoso-agent-harness/"><img src="assets/banner.png" alt="Virtuoso AI Skills: AI agent skills for Cadence Virtuoso and Spectre, in four steps: look it up, compute, build and simulate, prove it" width="100%"></a>
 </p>
 
 <p align="center">
@@ -20,49 +20,55 @@ English | [繁體中文](README.zh-TW.md)
 
 <p align="center">Author: <b>Willy Tsai（蔡騰輝）</b> · tsaiwilly0911 [at] gmail [dot] com<br><sub>Personal / independent open-source research. Not affiliated with any employer or commercial organization.</sub></p>
 
-**Turn analog design practice into an AI-readable toolbox.**
+**AI agent skills for Cadence Virtuoso & Spectre.**
 
-Virtuoso AI Skills teaches an AI coding agent to work in **Cadence Virtuoso and Spectre** the way a careful analog designer does: look things up instead of guessing, compute instead of doing mental math, and never call a result good until the evidence is on file.
+Let Claude Code, OpenCode, Codex or a local LLM size, simulate and sign off analog circuits, with evidence behind every number. The agent works the way a careful analog designer does: it looks things up instead of guessing, computes instead of doing mental math, and never calls a result good until the evidence is on file.
 
-It works with Claude Code, OpenCode, Codex and other agents that read `SKILL.md` folders, including a **local LLM on a Windows PC** that drives Virtuoso on a **Linux server over SSH**.
+It works with any agent that reads `SKILL.md` folders, including a **local LLM on a Windows PC** that drives Virtuoso on a **Linux server over SSH**.
 
 👉 **[Open the interactive overview](https://tsaiwilly.github.io/virtuoso-agent-harness/)**: an 18-slide deck and a 12-chapter tech report, in English and 中文.
 
-## What it is
+## What it does
 
-Six folders of agent skills: knowledge cards, offline calculators and safe Virtuoso wrappers. Install them where your agent runs, connect the agent to your Virtuoso, and ask in plain words, for example *"design a two-stage OTA with 60° phase margin into 5 pF"*. The agent then:
+Six folders of agent skills: knowledge cards, offline calculators and safe Virtuoso wrappers. Install them where your agent runs, connect the agent to your Virtuoso, and ask in plain words, for example *"design a two-stage OTA with 60° phase margin into 5 pF"*. The agent then works in four steps:
 
-1. **Looks first.** It reads the real PDK device names, pins and CDF parameters, and the real SKILL syntax from the Cadence documentation on your server.
+1. **Looks it up.** It reads the real PDK device names, pins and CDF parameters, and the real SKILL syntax from the Cadence documentation on your server, instead of inventing names or APIs.
 2. **Computes.** Sizing comes from gm/ID lookup tables built from your own PDK; every formula runs in Python, not in the model's head.
 3. **Builds and simulates.** It draws the schematic, symbol and test bench, runs Spectre or Maestro over at least 17 PVT corners and Monte Carlo, and reads the results back as CSV.
-4. **Proves it.** A design passes only when `spec_check.py` says PASS for every spec at every corner, and each of the 21 sign-off gates is closed by an evidence file.
+4. **Proves it.** A design passes only when `spec_check.py` says PASS for every spec at every corner and each of the 21 sign-off gates is closed by an evidence file. This is the step that catches silent errors: Spectre can finish a stability run with 0 errors while the phase margin an AI reads back is off by 180° (−89° instead of +91°).
 
 **Who it is for:** analog, mixed-signal and SerDes designers who already have Virtuoso, Spectre and a PDK, and want an AI agent to run the tedious loops (sizing, sweeps, corners, plots) without trusting it blindly.
 
 **What it is not:** it is not a Cadence product, it includes no PDK or Cadence software, and it does not take design decisions away from the engineer.
 
-## Why: "0 errors" is not "correct"
+A generic AI knows the textbook, but not your tools. Each step above guards against a silent trap: invented names, results that look fine but aren't, progress forgotten in long chats, and mental-math slips.
 
-A generic AI knows the textbook, but not your Virtuoso, your PDK or what a trustworthy simulation looks like.
-
-A real example from the deck: Spectre finishes a stability (STB) run with **0 errors**, and a generic AI reads back a phase margin of **−89°**. The real margin is **+91°**: the measurement expression it copied is off by 180°. Nothing failed, so nothing warned. The skills exist to catch failures like this before anyone believes the number.
-
-<p align="center"><img src="assets/slide-01-overview.png" alt="Slide 1: overview and the −89° phase-margin example, with and without the skills" width="100%"></p>
-
-The same pattern appears across the whole flow: unknown interfaces, results that look fine but aren't, progress forgotten in long chats, and mental-math slips. Each has a silent trap, and each has a guard.
-
-<p align="center"><img src="assets/slide-02-silent-traps.png" alt="Slide 2: four field gaps and six silent traps the skills guard against" width="100%"></p>
+<p align="center"><img src="assets/slide-silent-traps.png" alt="Where generic AI goes wrong in Virtuoso: four gaps, six silent traps and the guard for each" width="100%"></p>
 
 ## What you get
 
-- **Clear answers to vague requests.** Every turn runs the same four steps: find the next step, load the right card, run the tools, close the step with evidence. Unknowns are looked up, asked once (at most 3 questions) or marked `ASSUMED`; nothing is silently guessed.
-- **Progress that survives long chats.** The design state lives in a file, `design_state.md`. A new chat, a new day or a different model continues from the same step. When work stalls, a two-stage brake (STALLED → STOP) hands control back to you.
-- **gm/ID sizing instead of guessing.** Pick gm/ID, then look up W, L and I<sub>D</sub> in tables built from your PDK, with low-V<sub>DS</sub> columns so cascode gain is not overestimated.
-- **A plan when a circuit is stuck.** Each candidate fix (a knob +20%) is simulated once, and the one that fixes the failing spec at the lowest cost wins.
-- **Any netlist read in seconds.** A read-only parser reports hierarchy, mirror ratios, high-impedance nodes and which device affects which.
-- **Clean schematics without touching your screen.** Devices go on a fixed grid, symbols get supplies on top and outputs on the right, and PNGs are exported in the background: no mouse grab, no locked window.
-- **Parasitics before layout.** `parcap` adds estimated routing capacitors marked `lvsIgnore=t`: Spectre counts them, LVS ignores them, and performance holds up after extraction.
+**Looks it up**
+
+- **A vague request does not turn into a guess.** Every turn runs the same loop: find the next step, load the right card, run the tools, close the step with evidence. Unknowns are looked up, asked once (at most 3 questions) or marked `ASSUMED`.
+- **An unfamiliar netlist is read in seconds.** A read-only parser reports hierarchy, mirror ratios, high-impedance nodes and which device affects which.
+
+**Computes**
+
+- **Sizes come from tables, not guesses.** Pick gm/ID, then look up W, L and I<sub>D</sub> in tables built from your PDK, with low-V<sub>DS</sub> columns so cascode gain is not overestimated. On four test designs, the hand calculation predicted DC gain within 1.5 dB of the first simulation.
+
+**Builds and simulates**
+
+- **Schematics stay clean, and your screen stays yours.** Devices go on a fixed grid, symbols get supplies on top and outputs on the right, and PNGs are exported in the background: no mouse grab, no locked window.
+- **Parasitics are counted before layout.** Estimated routing capacitors go into the schematic: Spectre counts them and LVS ignores them (`parcap`, marked `lvsIgnore=t`).
+- **A stuck circuit gets a plan, not trial and error.** Each candidate fix (a knob +20%) is simulated once, and the one that fixes the failing spec at the lowest cost wins.
+
+**Proves it**
+
 - **Honest sign-off.** Nine stages (S1–S9) with 21 evidence gates, at least 17 PVT corners and a real Monte Carlo yield. A 3-corner or 30-run shortcut is not accepted: 30 runs with 0 fails only proves about 90% yield.
+
+**Across every step**
+
+- **Progress survives long chats.** The design state lives in a file, `design_state.md`, so a new chat, a new day or a different model continues from the same step. When work stalls, a two-stage brake (STALLED → STOP) hands control back to you.
 
 | | |
 |---|---|
@@ -71,16 +77,16 @@ The same pattern appears across the whole flow: unknown interfaces, results that
 | **30 scripts** | 29 in Python (about 16,000 lines, **standard library only**: no licence, PDK or numpy needed locally) and one C shell script |
 | **21 evidence gates** | S1–S9 sign-off; each gate closes on a file, not on the model's memory |
 
-Circuit families: amplifiers, power and references, data converters and filters, high-speed SerDes, and clocking and RF (PLL, CDR, VCO, LNA). On four test designs, the gm/ID hand calculation predicted DC gain within 1.5 dB of the first simulation.
+Circuit families: amplifiers, power and references, data converters and filters, high-speed SerDes, and clocking and RF (PLL, CDR, VCO, LNA).
 
 <table>
   <tr>
-    <td width="50%"><img src="assets/slide-09-gm-id.png" alt="Slide 9: gm/ID sizing"><br><sub><b>gm/ID sizing.</b> Pick gm/ID, then look up W, L and I<sub>D</sub> from PDK tables.</sub></td>
-    <td width="50%"><img src="assets/slide-16-parasitic-cap.png" alt="Slide 16: pre-layout parasitic capacitance calculator"><br><sub><b>Pre-layout parasitics.</b> Per-device W / nf / L / m calculator that matches <code>parcap</code>.</sub></td>
+    <td width="50%"><img src="assets/slide-gm-id.png" alt="gm/ID sizing: pick gm/ID, then look up W, L and ID"><br><sub><b>gm/ID sizing.</b> Pick gm/ID, then look up W, L and I<sub>D</sub> from PDK tables.</sub></td>
+    <td width="50%"><img src="assets/slide-parasitic-cap.png" alt="Pre-layout parasitic capacitance calculator"><br><sub><b>Pre-layout parasitics.</b> Per-device W / nf / L / m calculator that matches <code>parcap</code>.</sub></td>
   </tr>
 </table>
 
-<p align="center"><img src="assets/slide-17-signoff.png" alt="Slide 17: S1–S9 sign-off with 21 evidence sub-gates, 17 PVT corners and honest yield" width="100%"></p>
+<p align="center"><img src="assets/slide-signoff.png" alt="Sign-off in nine stages: 21 evidence gates, 17+ PVT corners and an honest Monte Carlo yield" width="100%"></p>
 
 ## Quick start
 
@@ -146,6 +152,14 @@ Start read-only. Ask the agent to load `virtuoso-control` and take an inventory:
 
 More on all four ways, Linux packages, checks and how to undo a change: [install guide](docs/en/install.md) · [architecture](docs/en/architecture.md) (the files each step writes) · [FAQ](docs/en/faq.md) (jump hosts, fingerprints, several connections, removal).
 
+## What is verified
+
+- **800+ automated tests**, run offline in CI on Windows, Ubuntu and macOS: the calculators against analytic results, the netlist reader, the progress tracker and hook, the knowledge-coverage probes for the anatomy cards, the installers and the docs.
+- **Live use:** the skills were developed against ICADVM18.1 and Spectre 19.1, and the Windows console has been used against a real server and a live Virtuoso.
+- **Still open:** the checks that need a live Virtuoso with this release's pinned bridge client (for example writing corners into a real Maestro view, or a real LVS run with the `lvsIgnore` caps).
+
+Every feature and its status is listed in [verification](docs/en/verification.md).
+
 ## How it works
 
 - **The model can run on your PC.** Knowledge lookup and all math go through a local MCP server whose `run_tool` exposes only 13 offline tools; none of them touch the design database.
@@ -154,9 +168,9 @@ More on all four ways, Linux packages, checks and how to undo a change: [install
 - **Built for a small context window.** Four layers: rules (`AGENTS.md`, always loaded), knowledge (cards, loaded on demand), tools (scripts) and memory (files on disk). A turn loads only the card it needs, a few percent of the knowledge.
 - **One way to say PASS.** Results leave through a single check, `spec_check.py`, with fixed status words: PASS, FAIL, INVALID (the test bench or simulation is broken: fix it before tuning), UNCHECKED and NOT RUN. Thin or excessive margins are flagged THIN or OVER, and specs nobody gave are tagged ASSUMED.
 
-<p align="center"><img src="assets/slide-03-architecture.png" alt="Slide 3: system architecture, Windows PC with local LLM and offline MCP, Linux Cadence server over SSH" width="100%"></p>
+<p align="center"><img src="assets/slide-architecture.png" alt="System architecture: Windows PC with local LLM and offline MCP, Linux Cadence server over SSH" width="100%"></p>
 
-<p align="center"><img src="assets/slide-11-local-vs-server.png" alt="Slide 11: what runs in local Python versus server Spectre, and one iteration's data flow" width="100%"></p>
+<p align="center"><img src="assets/slide-local-vs-server.png" alt="What runs in local Python versus server Spectre, and one iteration's data flow" width="100%"></p>
 
 ## The six skill folders
 
@@ -173,7 +187,7 @@ Each is a folder under `skills/`.
 
 Only `spec_check.py` can say PASS or FAIL. The tracker keeps the state in `design_state.md`, so work continues correctly after the chat is compacted or restarted.
 
-<p align="center"><img src="assets/slide-08-six-skills.png" alt="Slide 8: how the six skills connect and which files they hand off" width="100%"></p>
+<p align="center"><img src="assets/slide-six-skills.png" alt="How the six skill folders connect and which files they hand off" width="100%"></p>
 
 ## Works with the Virtuoso you already have
 
@@ -186,7 +200,7 @@ You don't need a newer Virtuoso to get an AI agent. The skills were developed on
 
 ## Human in the loop and safety
 
-<p align="center"><img src="assets/slide-18-human-in-the-loop.png" alt="Slide 18: what the AI runs versus what engineers decide, safety rules and prompt templates" width="100%"></p>
+<p align="center"><img src="assets/slide-human-in-the-loop.png" alt="What the AI runs versus what engineers decide, safety rules and prompt templates" width="100%"></p>
 
 The AI runs the tedious loops: lookup tables, first hand calculations, sensitivity sweeps, corner and mismatch runs, and plots. You keep the decisions: system specs, supply range, worst-case acceptance, final topology, permission to edit existing cells, and the power / area / speed / margin trade-offs.
 
@@ -195,14 +209,6 @@ The AI runs the tedious loops: lookup tables, first hand calculations, sensitivi
 - The AI never clicks unknown dialogs blindly.
 - SSH and VNC passwords never appear in chat or config files.
 - If the same step fails twice, the AI stops and reports the raw error.
-
-## What is verified
-
-- **800+ automated tests**, run offline in CI on Windows, Ubuntu and macOS: the calculators against analytic results, the netlist reader, the progress tracker and hook, the knowledge-coverage probes for the anatomy cards, the installers and the docs.
-- **Live use:** the skills were developed against ICADVM18.1 and Spectre 19.1, and the Windows console has been used against a real server and a live Virtuoso.
-- **Still open:** the checks that need a live Virtuoso with this release's pinned bridge client (for example writing corners into a real Maestro view, or a real LVS run with the `lvsIgnore` caps).
-
-Every feature and its status is listed in [verification](docs/en/verification.md).
 
 ## Requirements
 
